@@ -27,7 +27,7 @@ class ErrorBoundary extends Component<{children: ReactNode},{failed:boolean}> {
 }
 
 function PlayError() {
-  return <main><h1>ARCVEX could not open this page</h1><Link className="button" to="/library">Game library</Link></main>;
+  return <main className="page recovery"><h1>ARCVEX could not open this page</h1><Link className="button" to="/library">Game library</Link></main>;
 }
 const router = createBrowserRouter(createRoutesFromElements(<>
   <Route path="play/:id" element={<Play/>} errorElement={<PlayError/>}/>

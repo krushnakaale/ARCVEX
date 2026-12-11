@@ -50,6 +50,10 @@ export function usePwa() {
       check();
       registration.addEventListener('updatefound',onUpdate);
       onUpdate();
+      // A navigation can commit just after activation's initial clients.claim().
+      if (!worker.controller) void worker.ready.then(ready => {
+        if (live && !worker.controller) ready.active?.postMessage('claim');
+      });
     }).catch(error => console.error('ARCVEX offline setup failed',error));
     return () => {
       live = false;

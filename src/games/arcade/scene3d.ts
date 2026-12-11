@@ -13,9 +13,10 @@ export function world(api:ArcadeAPI,label:string) {
   canvas.style.width='min(100%, 640px)';
   canvas.setAttribute('aria-label',label);
   api.stage.append(canvas);
-  function quality(low:boolean) {
+  function quality(setting:boolean|number) {
+    const width=typeof setting==='number'?setting:setting?320:640;
     renderer.setPixelRatio(1);
-    renderer.setSize(low?320:640,low?200:400,false);
+    renderer.setSize(width,width/1.6,false);
   }
   quality(false);
   function dispose() {

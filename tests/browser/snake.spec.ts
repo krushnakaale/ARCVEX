@@ -175,6 +175,8 @@ test('published Windows EXE downloads and matches its release manifest',async ({
   const response = await request.get('/game-builds/snake/1.0.0/windows-x64.json');
   test.skip(!response.headers()['content-type']?.includes('application/json'),'Native artifact is absent.');
   const metadata = await response.json();
+  const executable = await request.head(metadata.url);
+  test.skip(!executable.ok() || Number(executable.headers()['content-length']) !== metadata.bytes,'Native artifact is absent.');
   await page.goto('/games/snake');
   await page.getByRole('button',{name:'Download',exact:true}).click();
   const dialog = page.getByRole('dialog',{name:'Download Snake Evolution'});

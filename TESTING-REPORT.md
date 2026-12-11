@@ -1,5 +1,53 @@
 # Testing report
 
+## Gameplay and presentation upgrade
+
+- TypeScript, ESLint, and the production and standalone web builds passed. Vitest passed 27 tests. Playwright passed 40 Chromium scenarios, covering all eight games under all six themes, mobile landscape and portrait layouts, keyboard and touch input, scoring and saves, game lifecycle, offline installation, and SDK integration.
+- The first full run exposed a service-worker control race after quick navigation. The active worker now claims the new page on request. The targeted offline music case passed five repeats, then passed in the full suite. The music suite rendered all six arrangements and checked preference persistence, natural track advancement, separate effects volume, and a single active music voice.
+- A separate Chromium run completed a deterministic Maze Escape round offline with a 3.6 second result and verified the saved completion after reopening the game. The desktop and mobile launcher captures verify that the preview and controls appear while the actual runtime request is pending.
+- Microsoft Edge 158 passed Snake Evolution installation, offline launch, touch start, scoring, and exit at an emulated 740 × 390 viewport.
+- The Vercel fallback pattern was checked locally against navigation, game files, and PWA paths. A live Vercel deployment, Safari, and physical mobile devices remain unverified.
+
+### Performance
+
+Lighthouse on the local production homepage measured Performance **97**, Accessibility **100**, Best Practices **96**, and SEO **100**, with a **2.115 s** LCP and **0** CLS. This was a mobile-profile lab run. The production entry measured 160.14 kB gzip and Vite reported its chunk size warning.
+
+The table counts actual color-buffer clears over a 1.6 second active-play sample in desktop Chromium with SwiftShader. The heap columns are JavaScript heap after garbage collection. They include imported game modules after exit and exclude GPU memory.
+
+| Game | Quality | Renders/sec | JS heap before play / live / after exit (MiB) |
+| --- | --- | ---: | --- |
+| Maze Escape 3D | High | 60.2 | 4.46 / 6.28 / 6.54 |
+| Maze Escape 3D | Low | 30.0 | 4.48 / 6.22 / 7.02 |
+| Infinite Runner 3D | High | 59.9 | 4.44 / 6.54 / 6.52 |
+| Infinite Runner 3D | Low | 29.8 | 4.48 / 6.57 / 6.53 |
+
+The benchmark observed no page errors and verified that each game canvas was removed on exit. Physical-device render rates and long-session GPU memory remain unverified.
+
+### Native packages
+
+Eight unsigned Windows x64 1.0.2 candidates compiled with Visual Studio C++ Build Tools and the WebView2 SDK. Their versions, executable sizes, and SHA-256 hashes were checked locally in `.snake-native/candidates/1.0.2/`. WebView2 smoke attempts for the Snake and Tic Tac Toe candidates did not reach the game page. The published Snake 1.0.0 executable also failed to expose its game page on this host during the baseline rerun. The platform still offers the existing verified 1.0.0 downloads. The eight refreshed candidates await native gameplay verification.
+
+Android APK builds and emulator or physical-device tests remain pending. The workstation has Java 27, and the Android SDK, ADB, and Gradle are unavailable.
+
+## Gameplay music
+
+TypeScript, ESLint, the production build, 25 unit tests, and 39 Playwright Chromium tests passed. The focused audio rerun confirmed separate effects muting during music playback, next and previous, shuffle, preference persistence, track rotation on restart and relaunch, switching games, natural track advancement, and silence on exit. The Web Audio tests observed at most one active soundtrack source.
+
+The audio suite verified offline synthesis at a 320 px viewport with Arctic enabled and checked compatibility with a seeded earlier offline game. The existing theme matrix launched all eight games under all six themes. Safari, physical mobile audio, and the existing standalone Windows executables were outside this audio test run.
+
+## 1.0.0-rc.1 local acceptance
+
+- TypeScript, ESLint, the production build, 23 Vitest tests, and 36 Playwright Chromium tests passed.
+- All eight independent web builds reached live gameplay in Chromium. Browser verification covered offline launches and game-specific inputs, scoring or progress, and pause and exit. The launch matrix started all eight games under all six themes in a 740 x 390 viewport.
+- The original Snake Windows build and the seven new unsigned Windows x64 packages have WebView2 smoke coverage. The new checks exercised Start and Exit and verified persisted settings after reload. Score persistence was checked in Tetris, Racing, Galaxy and Runner. Chess persisted a move, and the previous Snake native check persisted a high score. All eight executable sizes and SHA-256 checksums matched their manifests.
+- Browser emulation covered mobile input and layout. Android APK compilation, emulator execution, physical mobile testing, and hardware FPS measurements remain pending. The local host has Java 27 and lacks the Android SDK, ADB and Gradle.
+- The captured gameplay images and standalone build paths are in the [game catalog](GAME-CATALOG.md). The [build guide](BUILD-GUIDE.md) lists every Windows executable and checksum manifest.
+
+The production entry bundle measured 159.75 kB gzip. Gzip estimates for selectable runtime files ranged from about 4.8 kB for Tic Tac Toe to 325.2 kB for Snake. Maze and Runner each measured about 145 kB with their local Three.js renderer. Game engines are excluded from the app-shell precache. Vite still reports a production entry chunk size warning.
+
+
+Two Lighthouse mobile-profile audits of the production home page scored Performance 98 and 97, Accessibility 100, Best Practices 96, and SEO 100. Largest Contentful Paint was 2.269 s and 2.266 s. Cumulative Layout Shift was 0.00063 in both runs. These are localhost lab measurements. The audits still reported a label/name mismatch, unused JavaScript, and image-delivery opportunities.
+
 ## 0.4.0 Snake Evolution
 
 TypeScript, ESLint, the main production build, the standalone web build, 13 Vitest tests, and 20 Playwright scenarios passed. Chromium scenarios exercised actual gameplay, keyboard movement and pause, mobile swipe and buttons, portrait and landscape layouts, all six themes, score persistence, restart, repeated launch and disposal, and ARCVEX leaderboard reporting. The model tests cover all four directions, reverse input, growth, food placement, wall and self-collisions, and a full-board win.

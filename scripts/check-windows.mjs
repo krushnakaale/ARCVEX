@@ -24,6 +24,11 @@ if(id==='tictactoe'){
   await page.getByRole('button',{name:'e2, white pawn',exact:true}).click();
   await page.getByRole('button',{name:'e4, empty',exact:true}).click();
   await expect(page.locator('.arcade-stats')).toHaveText('White to move',{timeout:8000});
+}else if(id==='snake'){
+  await expect(page.locator('.snake-board canvas')).toBeVisible();
+  await page.clock.runFor(650);
+  await expect(page.getByLabel('High score')).toHaveText('10');
+  await page.keyboard.press('ArrowUp');
 }else{
   await expect(page.locator('.arcade-stage canvas').first()).toBeVisible();
   if(id==='tetris') await page.getByRole('button',{name:'Drop',exact:true}).click();
@@ -32,13 +37,15 @@ if(id==='tictactoe'){
 await page.clock.runFor(1150);
 const sound=page.getByRole('button',{name:/^Sound (?:on|off)$/});
 await sound.click();
-const key='arcvex-game:'+id;
+const key=id==='snake'?'arcvex-snake-profile':'arcvex-game:'+id;
 await expect.poll(()=>page.evaluate(key=>Boolean(localStorage.getItem(key)),key)).toBe(true);
 const previous=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
 if((id==='tetris'||id==='racing'||id==='runner'||id==='galaxy')&&!(previous.best>0))throw new Error('No score persisted.');
 if(id==='chess'&&!previous.pgn.includes('e4'))throw new Error('No chess move persisted.');
+if(id==='snake'&&previous.highScore<10)throw new Error('No Snake score persisted.');
 await page.reload();
 await expect(sound).toHaveAttribute('aria-pressed',String(previous.sound));
+if(id==='snake')await expect(page.getByLabel('High score')).toHaveText(String(previous.highScore));
 await page.getByRole('button',{name:'Exit',exact:true}).click().catch(error=>{
   if(!String(error).includes('closed'))throw error;
 });

@@ -88,6 +88,16 @@ npm run test:e2e
 
 The independent builds land in `dist-snake/` and `dist-games/`. Local Windows downloads require the verified binaries to be present alongside their manifests. See the [build guide](BUILD-GUIDE.md), [game catalog and screenshots](GAME-CATALOG.md), [test results](TESTING-REPORT.md), and [release checklist](RELEASE-CHECKLIST.md). The original local setup notes are preserved in [README-local-backup.md](README-local-backup.md).
 
+Maze Escape 3D and Infinite Runner 3D provide Auto, Low, Medium, High and Ultra render quality before a round starts. Auto lowers the resolution and scene detail if frame timing falls behind. Existing 1.0.0 and 1.0.1 offline installations remain usable alongside the updated runtime releases.
+
+## Game music
+
+Open **Settings > Game audio** to enable music, choose a style, and set separate music and effects levels. Each browser game has four original instrumental tracks. Arcade, EDM, Phonk, Ambient, Cinematic, and Bollywood-inspired Party use different arrangements of each game's tracks. Music starts with gameplay and playback controls are on the game screen.
+
+The music is synthesized from the compositions in `src/music/tracks.ts` and distributed under the project's MIT license. It uses no film recordings, sampled songs, or streaming providers. Music works offline when the app and game are installed, and it requires Web Audio support. Older offline versions can play the soundtrack and require an update for adjustable effects volume. Existing standalone downloads retain their game audio.
+
+Images in `public/previews` are captures of ARCVEX browser gameplay. The catalog also uses original concept artwork, identified on the game banners. See [asset credits](docs/ASSET-CREDITS.md) and [audio licenses](docs/AUDIO-CREDITS.md).
+
 ## About the Developer
 
 ### Krushna Kale

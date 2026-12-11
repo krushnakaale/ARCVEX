@@ -3,10 +3,11 @@ import {gameModule} from '../arcade/session';
 import {chooseMove} from './ai';
 import SearchWorker from './worker?worker&inline';
 import style from './board.css?inline';
+import release from './game.json';
 
 const names:Record<PieceSymbol,string>={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
-const icons={w:{k:9812,q:9813,r:9814,b:9815,n:9816,p:9817},b:{k:9818,q:9819,r:9820,b:9821,n:9822,p:9823}};
-export const module=gameModule({
+const icons={k:9818,q:9819,r:9820,b:9821,n:9822,p:9823};
+export const module={...gameModule({
   instructions:'Select a piece, then a highlighted destination. Use arrow keys and Enter on the board or tap a square.',
   create(api,progress){
     const styles=document.createElement('style');styles.textContent=style;api.root.append(styles);
@@ -36,16 +37,19 @@ export const module=gameModule({
     for(let row=8;row>=1;row--)for(const file of 'abcdefgh')coordinates.push((file+row) as Square);
     const buttons=coordinates.map((_,index)=>{
       const button=document.createElement('button');button.type='button';
+      const glyph=document.createElement('span');glyph.className='chess-piece';glyph.setAttribute('aria-hidden','true');
+      button.append(glyph);
       button.onclick=()=>click(index);
-      grid.append(button);return button;
+      grid.append(button);return {button,glyph};
     });
 
     function squares(){return flipped?[...coordinates].reverse():coordinates;}
     function render(){
       const destinations=selection?chess.moves({square:selection,verbose:true}).map(move=>move.to):[];
       squares().forEach((square,index)=>{
-        const piece=chess.get(square),button=buttons[index];
-        button.textContent=piece?String.fromCharCode(icons[piece.color][piece.type]):'';
+        const piece=chess.get(square),{button,glyph}=buttons[index];
+        const icon=piece?String.fromCharCode(icons[piece.type]):'';
+        if(glyph.textContent!==icon)glyph.textContent=icon;
         button.dataset.color=(square.charCodeAt(0)+Number(square[1]))%2===0?'dark':'light';
         button.dataset.side=piece?.color??'';
         button.classList.toggle('selected',selection===square);
@@ -58,9 +62,19 @@ export const module=gameModule({
       moves.textContent=chess.history().join('  ') || 'No moves yet';
     }
     function commit(move:string|{from:Square;to:Square;promotion?:string}){
-      try{chess.move(move);}catch{return;}
+      let played: ReturnType<Chess['move']>;
+      try{played=chess.move(move);}catch{return;}
       selection=undefined;upgrade=undefined;promotion.hidden=true;
       api.sound();render();
+      if(!api.reduced()){
+        const current=squares();
+        const from=buttons[current.indexOf(played.from)].button;
+        const {button:to,glyph}=buttons[current.indexOf(played.to)];
+        const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+        glyph.getAnimations().forEach(animation=>animation.cancel());
+        glyph.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],
+          {duration:160,easing:'ease-out'});
+      }
       if(chess.isCheckmate())api.finish((chess.turn()==='w'?'Black':'White')+' wins by checkmate');
       else if(chess.isStalemate())api.finish('Draw by stalemate');
       else if(chess.isThreefoldRepetition())api.finish('Draw by repetition');
@@ -118,7 +132,7 @@ export const module=gameModule({
       restore:()=>chess.history().length>0&&!chess.isGameOver(),
       input(key){
         const offsets:Record<string,number>={arrowup:-8,arrowdown:8,arrowleft:-1,arrowright:1};
-        if(key in offsets){selected=(selected+offsets[key]+64)%64;render();buttons[selected].focus();return true;}
+        if(key in offsets){selected=(selected+offsets[key]+64)%64;render();buttons[selected].button.focus();return true;}
         if(key==='enter'||key===' '){click(selected);return true;}
         return false;
       },
@@ -127,4 +141,4 @@ export const module=gameModule({
       dispose(){worker?.terminate();},
     };
   },
-});
+}),version:release.version};

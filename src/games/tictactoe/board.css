@@ -1,9 +1,46 @@
-.ttt-board {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,18rem);margin:auto}
-.ttt-board button {aspect-ratio:1;font-size:clamp(1.5rem,7vmin,3.2rem);font-weight:800;line-height:1}
-.ttt-board button[data-mark=X] {color:#22d3ee}
-.ttt-board button[data-mark=O] {color:#ffd481}
-.ttt-board button.winning {background:#163946;border-color:#22d3ee;animation:arcvex-line .3s ease-out}
-@keyframes arcvex-line {from{transform:scale(.93)}to{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce) {.ttt-board button.winning{animation:none}}
-[data-motion=reduced] .ttt-board button.winning{animation:none}
-@media (max-height:500px) and (orientation:landscape) {.ttt-board{width:min(100%,17rem,calc(100dvh - 125px))}}
+.ttt-board {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  width:min(100%,21rem);
+  margin:auto;
+  padding:9px;
+  background:#10181f;
+  border:1px solid #3b4a54;
+  border-radius:13px;
+  box-shadow:0 8px 20px #0003,inset 0 1px 0 #ffffff18;
+}
+.ttt-board button {
+  min-width:0;
+  min-height:0;
+  aspect-ratio:1;
+  padding:0;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,#26343e,#1a262f);
+  border-color:#43545f;
+  border-radius:6px;
+  box-shadow:inset 0 1px 0 #ffffff1c,0 2px 2px #0004;
+  font-size:clamp(1.5rem,7vmin,3.2rem);
+  font-weight:800;
+  line-height:1;
+}
+.ttt-board button[aria-disabled=false]:is(:hover,:focus-visible) {background:#304756;border-color:#7aadb9}
+.ttt-board button[aria-disabled=true] {cursor:default}
+.ttt-board button[data-mark=X] {color:#8ce9f4}
+.ttt-board button[data-mark=O] {color:#f5d590}
+.ttt-mark:not(:empty) {
+  text-shadow:0 2px 2px #0008;
+  animation:ttt-place .18s ease-out both;
+}
+.ttt-board button.winning {background:#183f43;border-color:#81c9cd;animation:ttt-result .34s ease-out}
+.ttt-board[data-outcome=draw] {border-color:#c3aa74;animation:ttt-result .34s ease-out}
+@keyframes ttt-place {from{opacity:0;transform:scale(.66) translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes ttt-result {from{box-shadow:inset 0 0 0 3px #c0d9da}to{box-shadow:inset 0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce) {
+  .ttt-board,.ttt-board button.winning,.ttt-mark:not(:empty) {animation:none}
+}
+[data-motion=reduced] :is(.ttt-board,.ttt-board button.winning,.ttt-mark:not(:empty)) {animation:none}
+@media (max-height:500px) and (orientation:landscape) {
+  .ttt-board {width:min(100%,17rem,max(10rem,calc(100dvh - 125px)));gap:5px;padding:6px}
+}

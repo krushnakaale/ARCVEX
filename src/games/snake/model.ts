@@ -1,6 +1,11 @@
 export const boardSize = 18;
 export const speeds = {Easy:170,Medium:125,Hard:88} as const;
 export type Difficulty = keyof typeof speeds;
+
+export function tickInterval(difficulty: Difficulty, score: number) {
+  const initial = speeds[difficulty];
+  return initial - Math.min(Math.floor(score / 30) * 6, Math.floor(initial / 4));
+}
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export type Cell = {x:number;y:number};
 export type Round = {

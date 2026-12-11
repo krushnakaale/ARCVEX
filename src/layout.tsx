@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { Home, Compass, Library, Heart, History, Trophy, Medal, UserRound, Settings, Info, Menu, Search, Bell, PanelLeftClose, PanelLeftOpen, X, Download } from 'lucide-react';
 import { games } from './games';
+import { developerPortfolio } from './developer';
 import { usePlayer } from './storage';
 import { usePwa } from './pwa';
 
@@ -89,6 +90,10 @@ export function Layout() {
           <m.div key={path} initial={reduced || firstLocation.current === location.key ? false : {opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced ? 0 : 0.19}}><Outlet/></m.div>
         </Suspense>
       </main>
+      <footer className="site-footer">
+        <a href={developerPortfolio}>Designed &amp; Developed by Krushna Kale</a>
+        <p>An Independent Gaming Project &middot; ARCVEX</p>
+      </footer>
     </div>
     <nav className="bottom-nav" aria-label="Mobile navigation"><Navigation items={navigation.slice(0,4)}/><button aria-label="More navigation" onClick={() => dialog.current?.showModal()}><Menu size={20}/><span>More</span></button></nav>
     <dialog className="drawer" ref={dialog} aria-labelledby="menu-title"><div className="section-heading"><h2 id="menu-title">More</h2><button className="icon" aria-label="Close menu" onClick={() => dialog.current?.close()}><X size={20}/></button></div><nav aria-label="More navigation"><Navigation items={visibleNavigation.slice(4)} onSelect={() => dialog.current?.close()}/></nav></dialog>

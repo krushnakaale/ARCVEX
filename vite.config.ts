@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const arcadeCatalog = JSON.parse(readFileSync(new URL('./scripts/arcade-games.json',import.meta.url),'utf8')) as Record<string,string>;
-const snake = JSON.parse(readFileSync(new URL('./src/games/snake/game.json',import.meta.url),'utf8')) as {version:string};
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -39,7 +38,7 @@ export default defineConfig(({command}) => ({
       load(id) {
         if (id !== '\0virtual:snake-offline') return;
         const offline = command === 'build' ? readFileSync('.snake-build/manifest.json','utf8') : 'undefined';
-        const directory = `/game-builds/snake/${snake.version}/`;
+        const directory = '/game-builds/snake/1.0.0/';
         const manifest = 'public' + directory + 'windows-x64.json';
         const binary = 'public' + directory + 'Snake-Evolution.exe';
         let windows = 'undefined';

@@ -23,7 +23,10 @@ export default function Downloads() {
     {error && <p role="status" className="notice">{error}</p>}
     <section className="shelf"><h2>Available builds</h2>
       {available.length ? <ul className="data-list">{games.filter(game => available.some(build => build.gameId === game.id)).map(game =>
-        <li key={game.id}><Link to={`/games/${game.id}`}>{game.name}</Link><button onClick={() => setSelected(game)}>Choose build</button></li>)}</ul> : <p className="empty">Published game packages will appear here.</p>}
+        <li key={game.id}><div><Link to={`/games/${game.id}`}>{game.name}</Link>
+          <p className="build-platforms">{[...new Set(available.filter(build => build.gameId === game.id).map(build => build.platform === 'windows' ? 'Windows' : 'Android'))].join(' · ')}</p>
+        </div><button onClick={() => setSelected(game)}>Choose build</button></li>)}</ul> : <p className="empty">Published game packages will appear here.</p>}
+      {!available.some(build => build.platform === 'android') && <p className="build-platforms">Android packages are currently unavailable.</p>}
     </section>
     <section className="shelf"><h2>Offline games</h2>
       <p>{formatBytes(installed.reduce((total,game) => total + game.bytes,0))} in verified offline games</p>

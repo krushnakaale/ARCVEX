@@ -1,11 +1,15 @@
 import { build } from 'vite';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
 const games = JSON.parse(await readFile('scripts/arcade-games.json','utf8'));
+const defaultRelease = JSON.parse(await readFile('src/games/arcade-version.json','utf8'));
 const manifests = {};
 for (const [id,title] of Object.entries(games)) {
+  const metadata = `src/games/${id}/game.json`;
+  const release = existsSync(metadata) ? JSON.parse(await readFile(metadata,'utf8')) : defaultRelease;
   const source = resolve('src/games',id,'module.ts');
   const standalone = process.argv.includes('--standalone');
   const directory = standalone ? 'dist-games/' + id : '.arcade-build/' + id;
@@ -27,8 +31,9 @@ for (const [id,title] of Object.entries(games)) {
     await writeFile(directory+'/index.html',shell);
   } else {
     const data = await readFile(directory+'/runtime.js');
-    manifests[id] = {gameId:id,version:'1.0.0',releaseNotes:'Initial browser release',
-      assets:[{url:`/game-assets/${id}/1.0.0/runtime.js`,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}]};
+    const {version} = release;
+    manifests[id] = {gameId:id,version,releaseNotes:release.releaseNotes ?? 'Adds independent gameplay effects volume.',
+      assets:[{url:`/game-assets/${id}/${version}/runtime.js`,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}]};
   }
 }
 if (!process.argv.includes('--standalone')) await writeFile('.arcade-build/manifests.json',JSON.stringify(manifests));

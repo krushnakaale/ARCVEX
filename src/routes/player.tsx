@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { UserRound, Trophy, Medal, Clock3, Heart } from 'lucide-react';
+import { UserRound, Trophy, Medal, Clock3, Heart, Globe, GitFork, BriefcaseBusiness, Camera } from 'lucide-react';
+import { developerPortfolio } from '../developer';
 import { games } from '../games';
 import { usePlayer } from '../storage';
 import { GameGrid } from './catalog';
@@ -58,5 +59,42 @@ export function Achievements() {
 }
 
 export function About() {
-  return <section className="page prose"><h1>About ARCVEX</h1><p><strong>Enter. Play. Repeat.</strong></p><p>ARCVEX is a local-first home for a collection of arcade, strategy, racing and 3D games.</p><h2>Game library</h2><p>Explore eight playable games, save favorites, and personalize your local profile.</p><h2>Offline access</h2><p>The installed web app can open the catalog and your profile offline once its assets are cached. Local data stays in this browser unless you export it.</p><Link to="/library" className="button">Browse the library</Link></section>;
+  return <section className="page prose about-page">
+    <h1>About ARCVEX</h1>
+    <div className="about-overview">
+      <p><strong>Enter. Play. Repeat.</strong></p>
+      <p>ARCVEX is a local-first home for a collection of arcade, strategy, racing and 3D games.</p>
+      <h2>Game library</h2>
+      <p>Explore eight playable games, save favorites, and personalize your local profile.</p>
+      <h2>Offline access</h2>
+      <p>The installed web app can open the catalog and your profile offline once its assets are cached. Local data stays in this browser unless you export it.</p>
+      <Link to="/library" className="button">Browse the library</Link>
+    </div>
+
+    <section className="developer-profile" aria-labelledby="about-developer">
+      <header className="developer-identity">
+        <h2 id="about-developer">Meet the Creator</h2>
+        <p className="developer-name">Krushna Kale</p>
+        <p className="developer-title">Computer Science &amp; Engineering Student<br/>Creator of ARCVEX &middot; India</p>
+        <span className="developer-workspace" aria-hidden="true"/>
+      </header>
+
+      <div className="developer-story">
+        <p className="developer-intro">I'm a Computer Science and Engineering student who enjoys exploring technology and turning ideas into working projects.</p>
+        <h3>Behind ARCVEX</h3>
+        <p>ARCVEX started with a simple idea: bringing different gaming experiences together on a single platform without making gaming unnecessarily complicated.</p>
+        <p>This project reflects my interest in game development, modern web technologies, and building applications that people can actually use. I'm continuously learning, experimenting, fixing problems, and improving ARCVEX with every update.</p>
+        <p>ARCVEX is an independent personal project, built with curiosity, creativity, and a passion for technology.</p>
+        <p className="developer-signature" aria-hidden="true">Krushna Kale</p>
+
+        <h3>Connect with Me</h3>
+        <ul className="developer-links">
+          <li><a href={developerPortfolio}><Globe size={17} aria-hidden="true"/>Portfolio</a></li>
+          <li><a href="https://github.com/krushnakaale"><GitFork size={17} aria-hidden="true"/>GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/krushnakaale/"><BriefcaseBusiness size={17} aria-hidden="true"/>LinkedIn</a></li>
+          <li><a href="https://www.instagram.com/krushnakaale/"><Camera size={17} aria-hidden="true"/>Instagram</a></li>
+        </ul>
+      </div>
+    </section>
+  </section>;
 }

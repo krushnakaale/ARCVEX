@@ -33,7 +33,7 @@ export function DistributionActions({game,favorite}: {game:Game;favorite:React.R
   const manifest = offlineRelease(game.id);
   const update = hasUpdate(installed,manifest);
   const builds = gameBuilds.filter(build => build.gameId === game.id && build.availability === 'available');
-  const sameVersion = installed && installed.version === manifest?.version;
+  const sameVersion = installed && (installed.version === manifest?.version || getRelease(game.id).previousOffline?.includes(installed.version));
   const active = job?.status === 'active';
   return <div className="distribution-actions">
     <div className="inline wrap">

@@ -2,10 +2,13 @@ import { z } from 'zod';
 import { games } from '../games';
 import { buildManifestSchema, offlineSchema, type GameBuild, type OfflineManifest } from '../distribution/manifest';
 import type { GameModule } from './sdk';
+import arcadeRuntime from './arcade-version.json';
 import snake from './snake/game.json';
 import snakeOffline, { windowsBuild } from 'virtual:snake-offline';
 import manifests, {windowsBuilds} from 'virtual:arcade-releases';
 import { readProfile } from './snake/profile';
+
+const gameMetadata = import.meta.glob<{version:string}>('./*/game.json',{eager:true,import:'default'});
 
 export interface GameRelease {
   state?: 'Coming Soon' | 'In Development' | 'Unavailable';
@@ -16,6 +19,7 @@ export interface GameRelease {
   requirements?: string;
   builds?: readonly GameBuild[];
   offline?: OfflineManifest;
+  previousOffline?: readonly string[];
   saveSchema?: z.ZodType;
   mergeProgress?: (previous:unknown,next:unknown)=>unknown;
   achievements?: Readonly<Record<string, { name: string; description: string }>>;
@@ -23,13 +27,15 @@ export interface GameRelease {
 
 function arcade(id:string, loadDevelopment:(()=>Promise<{module:GameModule}>) | undefined,resumeSaved=false): GameRelease {
   const windows = windowsBuilds[id];
+  const version = gameMetadata[`./${id}/game.json`]?.version ?? arcadeRuntime.version;
   return {
-    runtime:{version:'1.0.0',resumeSaved,load:async()=>{
+    runtime:{version,resumeSaved,load:async()=>{
       if (loadDevelopment) return (await loadDevelopment()).module;
-      const url = '/game-assets/' + id + '/1.0.0/runtime.js';
+      const url = '/game-assets/' + id + '/' + version + '/runtime.js';
       return (await import(/* @vite-ignore */ url)).module as GameModule;
     }},
     platforms:windows ? ['web','windows'] : ['web'],builds:windows ? [windows] : [],controls:['keyboard','touch'],offline:manifests[id],
+    previousOffline:version === arcadeRuntime.version ? ['1.0.0'] : ['1.0.0',arcadeRuntime.version],
   };
 }
 
@@ -54,7 +60,7 @@ const releases: Readonly<Partial<Record<string, GameRelease>>> = {
     },
     platforms:windowsBuild ? ['web','windows'] : ['web'],builds:windowsBuild ? [windowsBuild] : [],controls:['keyboard','touch'],
     requirements:'A current browser with Canvas support.',
-    offline:snakeOffline,
+    offline:snakeOffline,previousOffline:['1.0.0','1.0.1'],
     saveSchema:z.object({version:z.literal(1),highScore:z.int().nonnegative(),difficulty:z.enum(['Easy','Medium','Hard']),sound:z.boolean()}),
     mergeProgress(previous,next) {
       const profile = readProfile(next,true);

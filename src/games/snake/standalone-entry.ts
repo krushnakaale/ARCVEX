@@ -15,7 +15,7 @@ let progress: unknown;
 try { progress = JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { /* Start with default preferences. */ }
 
 const host: GameHost = {
-  preferences:{theme:'obsidian',reducedMotion:false,sound:true,graphics:'Auto',fullscreen:false,keyboard:true,touch:true},
+  preferences:{musicEnabled:false,musicVolume:.35,musicShuffle:false,musicMode:'Bollywood-inspired Party',effectsVolume:1,theme:'obsidian',reducedMotion:false,sound:true,graphics:'Auto',fullscreen:false,keyboard:true,touch:true},
   capabilities:detectInputs(), fullscreenSupported:Boolean(document.fullscreenEnabled),
   score() {}, achievement() {}, setDirty() {}, loading() {},
   async save(value) {

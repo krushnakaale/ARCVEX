@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardSize, createRound, enqueueDirection, sameCell, spawnFood, speeds, step, type Direction, type Round } from '../../src/games/snake/model';
+import { boardSize, createRound, enqueueDirection, sameCell, spawnFood, speeds, step, tickInterval, type Direction, type Round } from '../../src/games/snake/model';
 import { readProfile } from '../../src/games/snake/profile';
 
 describe('Snake Evolution rules', () => {
@@ -51,5 +51,13 @@ describe('Snake Evolution rules', () => {
     expect(speeds.Medium).toBeGreaterThan(speeds.Hard);
     expect(readProfile({highScore:30,difficulty:'Hard',sound:false},true)).toEqual({version:1,highScore:30,difficulty:'Hard',sound:false});
     expect(readProfile({highScore:-3,difficulty:'bogus'},false)).toEqual({version:1,highScore:0,difficulty:'Medium',sound:false});
+  });
+  it('speeds up every three pickups and caps acceleration without reversing the difficulty order', () => {
+    expect(tickInterval('Medium',20)).toBe(speeds.Medium);
+    expect(tickInterval('Medium',30)).toBe(speeds.Medium - 6);
+    expect(tickInterval('Medium',60)).toBe(speeds.Medium - 12);
+    expect(tickInterval('Medium',3000)).toBe(speeds.Medium - Math.floor(speeds.Medium / 4));
+    expect(tickInterval('Easy',3000)).toBeGreaterThan(tickInterval('Medium',3000));
+    expect(tickInterval('Medium',3000)).toBeGreaterThan(tickInterval('Hard',3000));
   });
 });

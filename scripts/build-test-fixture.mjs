@@ -12,10 +12,10 @@ await build({
     enforce:'pre',
     transform(source,id) {
       if (!id.replaceAll('\\','/').endsWith('/src/games/registry.ts')) return;
-      const existing = 'const releases: Readonly<Partial<Record<string, GameRelease>>> = {';
-      if (!source.includes(existing)) throw new Error('Fixture registry injection did not match.');
+      const existing = /^  galaxy:arcade\([^\n]+\),$/m;
+      if (!existing.test(source)) throw new Error('Fixture registry injection did not match.');
       return `import { fixtureRelease } from '../../tests/fixtures/release';\n` + source.replace(existing,
-        existing + `galaxy:fixtureRelease(${Buffer.byteLength(payload)},'${digest}'),`);
+        `  galaxy:fixtureRelease(${Buffer.byteLength(payload)},'${digest}'),`);
     },
   }],
 });

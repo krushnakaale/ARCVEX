@@ -1,22 +1,61 @@
-import {BoxGeometry,Color,Fog,InstancedMesh,Mesh,MeshBasicMaterial,MeshLambertMaterial,Object3D,AmbientLight,DirectionalLight} from 'three';
+import {BoxGeometry,CanvasTexture,Color,Fog,InstancedMesh,Mesh,MeshBasicMaterial,MeshLambertMaterial,Object3D,AmbientLight,DirectionalLight,RepeatWrapping,SRGBColorSpace} from 'three';
 import {gameModule} from '../arcade/session';
 import {world} from '../arcade/scene3d';
 import {pads} from '../arcade/canvas';
 import {generateMaze,mazeSizes,openAt} from './model';
+import {adaptiveQuality,renderQualities,type RenderQuality} from '../arcade/render-quality';
+import release from './game.json';
 
 const movement=new Set(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright']);
-export const module=gameModule({
+function masonry(brick:boolean) {
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=64;
+  const paint=tile.getContext('2d')!;
+  paint.fillStyle=brick?'#8c9ba9':'#6c7b86';paint.fillRect(0,0,64,64);
+  for(let i=0;i<200;i++){
+    paint.fillStyle=i%2?'#ffffff13':'#0b141d1a';
+    paint.fillRect(i*19%64,(i*37+Math.floor(i/64)*11)%64,2+(i%3),1);
+  }
+  paint.strokeStyle='#253342';
+  for(let row=0;row<64;row+=brick?16:32){
+    paint.beginPath();paint.moveTo(0,row);paint.lineTo(64,row);
+    for(let column=row%32?16:0;column<64;column+=32){
+      paint.moveTo(column,row);paint.lineTo(column,row+(brick?16:32));
+    }
+    paint.stroke();
+  }
+  const texture=new CanvasTexture(tile);
+  texture.colorSpace=SRGBColorSpace;
+  texture.wrapS=texture.wrapT=RepeatWrapping;
+  return texture;
+}
+
+export const module={...gameModule({
   instructions:'Find the cyan exit. Use WASD to move, arrows to turn, or drag to look. On touchscreens, use the joystick below.',
   create(api,progress){
     const {scene,camera,canvas,quality,render,dispose}=world(api,'Maze first-person view');
     canvas.style.width='min(100%,640px,calc((100dvh - 140px) * 1.6))';
     scene.background=new Color('#0b1726');
     scene.fog=new Fog('#0b1726',3,13);
-    scene.add(new AmbientLight(0xb5cefd,1.5));
-    const sun=new DirectionalLight(0xffffff,1.5);sun.position.set(-3,9,4);scene.add(sun);
+    scene.add(new AmbientLight(0xb5cefd,1.3));
+    const sun=new DirectionalLight(0xffdbc1,1.55);sun.position.set(-3,9,4);scene.add(sun);
     const wallGeometry=new BoxGeometry(1,1.8,1),wallMaterial=new MeshLambertMaterial({color:0x466783});
-    const floor=new Mesh(new BoxGeometry(1,.12,1),new MeshLambertMaterial({color:0x192b40}));
-    scene.add(floor);
+    const wallTexture=masonry(true),floorTexture=masonry(false);
+    const floorMaterial=new MeshLambertMaterial({color:0x293b4b});
+    const floor=new Mesh(new BoxGeometry(1,.12,1),floorMaterial);
+    const ceiling=new Mesh(floor.geometry,new MeshLambertMaterial({color:0x2b3b4c}));
+    scene.add(floor,ceiling);
+    const detailLevel=adaptiveQuality(quality,preset=>{
+      wallMaterial.map=preset==='Low'?null:wallTexture;
+      wallMaterial.color.set(preset==='Low'?0x466783:0x839bab);
+      wallMaterial.needsUpdate=true;
+      floorMaterial.map=preset==='High'||preset==='Ultra'?floorTexture:null;
+      floorMaterial.color.set(floorMaterial.map?0x82929e:0x293b4b);
+      floorMaterial.needsUpdate=true;
+      wallTexture.anisotropy=preset==='Ultra'?4:1;
+      floorTexture.anisotropy=wallTexture.anisotropy;
+      wallTexture.needsUpdate=floorTexture.needsUpdate=true;
+    });
     const exit=new Mesh(new BoxGeometry(.55,1.05,.55),new MeshBasicMaterial({color:0x22d3ee,wireframe:true}));
     scene.add(exit);
     let walls:InstancedMesh | undefined;
@@ -32,9 +71,10 @@ export const module=gameModule({
     }
     let mode:keyof typeof mazeSizes='Easy';
     api.setup.innerHTML=`<label>Maze <select aria-label="Maze size"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
-      <label>Quality <select aria-label="Render quality"><option>Standard</option><option>Low</option></select></label>`;
+      <label>Quality <select aria-label="Render quality"></select></label>`;
     const size=api.setup.querySelector<HTMLSelectElement>('[aria-label="Maze size"]')!;
     const detail=api.setup.querySelector<HTMLSelectElement>('[aria-label="Render quality"]')!;
+    for(const option of renderQualities)detail.add(new Option(option,option));
     const mapCanvas=document.createElement('canvas');mapCanvas.width=114;mapCanvas.height=114;
     mapCanvas.hidden=true;
     mapCanvas.setAttribute('aria-label','Minimap');
@@ -85,7 +125,7 @@ export const module=gameModule({
     function reset(){
       mode=size.value as keyof typeof mazeSizes;
       map=generateMaze(mazeSizes[mode]);
-      quality(detail.value==='Low');
+      detailLevel.reset(detail.value as RenderQuality);
       keys.clear();joystick={x:0,y:0};
       x=z=1.5;time=0;previousSecond=-1;direction=map[1][2]===0?Math.PI/2:Math.PI;
       if(walls){scene.remove(walls);walls.dispose();}
@@ -96,6 +136,8 @@ export const module=gameModule({
       }));
       scene.add(walls);
       floor.position.set(map.length/2,-.06,map.length/2);floor.scale.set(map.length,1,map.length);
+      ceiling.position.copy(floor.position);ceiling.position.y=1.82;ceiling.scale.copy(floor.scale);
+      floorTexture.repeat.set(map.length,map.length);
       exit.position.set(map.length-1.5,.52,map.length-1.5);
       draw();
     }
@@ -110,18 +152,22 @@ export const module=gameModule({
         const factor=dt*3.2/Math.max(1,Math.hypot(forward,side));
         const nx=x+(Math.sin(direction)*forward+Math.cos(direction)*side)*factor;
         const nz=z+(-Math.cos(direction)*forward+Math.sin(direction)*side)*factor;
+        const beforeX=x,beforeZ=z;
         if(openAt(map,nx,z))x=nx;
         if(openAt(map,x,nz))z=nz;
+        const moving=x!==beforeX||z!==beforeZ;
+        const step=moving?Math.max(0,Math.sin(time*15))**3:0;
+        api.ambience(75+step*22,.009+step*.022,'sine');
         if(Math.hypot(x-exit.position.x,z-exit.position.z)<.38){
           complete++;
           const seconds=Math.round(time*10)/10;
           best[mode]=Math.min(best[mode]??Infinity,seconds);previousSecond=-1;
           draw();api.finish('Maze cleared in '+seconds+' seconds',Math.max(1,Math.round(1000/time)));return;
         }
-        draw();
+        if(detailLevel.shouldRender(dt))draw();
       },
       input(key){if(!movement.has(key))return false;keys.add(key);return true;},
-      snapshot:()=>({complete,best}),dispose(){walls?.dispose();dispose();},
+      snapshot:()=>({complete,best}),dispose(){walls?.dispose();wallTexture.dispose();floorTexture.dispose();dispose();},
     };
   },
-});
+}),version:release.version};

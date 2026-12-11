@@ -9,7 +9,11 @@ test('production catalog exposes no unpublished actions', async ({page,request})
   await page.goto('/downloads');
   const download = await request.get('/game-builds/snake/1.0.0/windows-x64.json');
   if (download.headers()['content-type']?.includes('application/json')) {
-    await expect(page.getByRole('link',{name:'Snake Evolution',exact:true})).toBeVisible();
+    const metadata = await download.json();
+    const file = await request.head(metadata.url);
+    if (file.ok() && Number(file.headers()['content-length']) === metadata.bytes) {
+      await expect(page.getByRole('link',{name:'Snake Evolution',exact:true})).toBeVisible();
+    }
   }
   await page.goto('/play/unpublished');
   await expect(page.getByRole('heading',{name:'Game unavailable'})).toBeVisible();

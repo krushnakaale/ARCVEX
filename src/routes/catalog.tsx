@@ -14,10 +14,11 @@ function Favorite({ game, text = false }: { game: Game; text?:boolean }) {
   return <button className={text ? 'button' : 'icon favorite'} type="button" aria-label={`Favorite ${game.name}`} aria-pressed={active} disabled={!ready} onClick={() => void toggleFavorite(game.id)}><Heart size={17} fill={active ? 'currentColor' : 'none'} />{text && (active ? 'Remove favorite' : 'Add to favorites')}</button>;
 }
 
-export function GameGrid({ items, list = false }: { items: readonly Game[]; list?: boolean }) {
+export function GameGrid({ items, list = false, previews = false }: { items: readonly Game[]; list?: boolean; previews?: boolean }) {
   return <div className={list ? 'game-grid list' : 'game-grid'}>{items.map(game => <m.article key={game.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="game-tile">
     <Link className="cover" to={`/games/${game.id}`} aria-label={`Details for ${game.name}`} style={{ '--cover-color': coverColors[game.id] } as React.CSSProperties}>
-      <img src={artwork(game)} srcSet={`${artwork(game, 'thumb')} 320w, ${artwork(game)} 640w`} sizes={list ? '150px' : '(max-width: 620px) 48vw, (max-width: 850px) 24vw, 20vw'} alt="" width="640" height="400" loading="lazy" />
+      {previews ? <img src={`/previews/${game.id}.webp`} alt="" width="640" height="400" loading="lazy" /> :
+        <img src={artwork(game)} srcSet={`${artwork(game, 'thumb')} 320w, ${artwork(game)} 640w`} sizes={list ? '150px' : '(max-width: 620px) 48vw, (max-width: 850px) 24vw, 20vw'} alt="" width="640" height="400" loading="lazy" />}
       <span className="status"><GameStatus id={game.id}/></span>
     </Link>
     <div className="tile-info"><div><Link to={`/games/${game.id}`}><h3>{game.name}</h3></Link><p>{game.genre} <span aria-hidden="true">·</span> {game.dimension}</p></div><Favorite game={game} /></div>
@@ -56,7 +57,7 @@ export function Home() {
     {recentGames.length > 0 && <section className="shelf"><div className="section-heading"><h2>Recently played</h2><span>{sessions.length} sessions</span></div><GameGrid items={recentGames}/></section>}
     <section className="shelf"><div className="section-heading"><h2>Discover games</h2><Link to="/library">Browse library <ArrowRight size={16}/></Link></div><GameGrid items={games.slice(0,4)}/></section>
     {suggested.length > 0 && <section className="shelf"><h2>Recommended for you</h2><GameGrid items={suggested}/></section>}
-    <section className="shelf"><div className="section-heading"><h2>Featured collection</h2><Link to="/explore">Explore <ArrowRight size={16}/></Link></div><GameGrid items={games.slice(4)}/></section>
+    <section className="shelf"><div className="section-heading"><h2>Featured gameplay</h2><Link to="/explore">Explore <ArrowRight size={16}/></Link></div><GameGrid items={games.slice(4)} previews/></section>
   </>;
 }
 
@@ -123,7 +124,12 @@ export function Detail() {
       <div><Monitor size={21}/><h3>{release.platforms ? 'Supported platforms' : 'Planned platforms'}</h3><p>{(release.platforms ?? ['web','windows','android']).map(platform => ({web:'Web',windows:'Windows',android:'Android'})[platform]).join(' · ')}</p><p>{game.id === 'snake' ? 'Easy, Medium and Hard' : game.difficulty + ' difficulty'}</p>{release.requirements && <p>{release.requirements}</p>}</div>
       <div><Keyboard size={21}/><h3>{release?.runtime ? 'Keyboard controls' : 'Planned keyboard controls'}</h3><p>{game.keyboard}</p></div>
       <div><Smartphone size={21}/><h3>{release?.runtime ? 'Touch controls' : 'Planned touch controls'}</h3><p>{game.touch}</p></div>
-    </div></section><section className="shelf"><h2>Related games</h2><GameGrid items={related}/></section></>;
+    </div></section>
+    <section className="shelf"><h2>Gameplay preview</h2><figure className="game-preview">
+      <img src={`/previews/${game.id}.webp`} alt={`${game.name} running in a browser`} loading="lazy" />
+      <figcaption>Captured during browser gameplay</figcaption>
+    </figure></section>
+    <section className="shelf"><h2>Related games</h2><GameGrid items={related}/></section></>;
 }
 
 export function Missing() {

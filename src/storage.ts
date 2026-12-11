@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import { create } from 'zustand';
+import { defaultMusicMode, musicModes } from './music/modes';
 
 export const themes = ['obsidian', 'cyberpunk', 'midnight', 'aurora', 'arctic', 'system'] as const;
 export const defaultPreferences = {
+  musicEnabled:false,musicVolume:.35,musicShuffle:false,effectsVolume:1,
+  musicMode:defaultMusicMode,
   theme: 'obsidian' as (typeof themes)[number],
   reducedMotion: false, sound: true, graphics: 'Auto' as const, fullscreen: false, keyboard: true, touch: true,
 };
@@ -13,6 +16,9 @@ export const dataSchema = z.object({
   avatar: z.enum(['violet', 'blue', 'green', 'amber']),
   favorites: z.array(z.string()).max(1000),
   preferences: z.object({
+    musicEnabled:z.boolean().default(defaultPreferences.musicEnabled),musicVolume:z.number().min(0).max(1).default(defaultPreferences.musicVolume),
+    musicShuffle:z.boolean().default(defaultPreferences.musicShuffle),effectsVolume:z.number().min(0).max(1).default(defaultPreferences.effectsVolume),
+    musicMode:z.enum(musicModes).default(defaultMusicMode),
     theme: z.enum(themes), reducedMotion: z.boolean(), sound: z.boolean(),
     graphics: z.enum(['Auto', 'Low', 'High']), fullscreen: z.boolean(), keyboard: z.boolean(), touch: z.boolean(),
   }),

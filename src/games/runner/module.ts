@@ -1,39 +1,55 @@
-import {BoxGeometry,Color,ConeGeometry,Fog,Mesh,MeshBasicMaterial,MeshLambertMaterial,TorusGeometry,AmbientLight,DirectionalLight} from 'three';
+import {BoxGeometry,CircleGeometry,Color,ConeGeometry,Fog,Group,InstancedMesh,Mesh,MeshBasicMaterial,MeshLambertMaterial,Object3D,TorusGeometry,AmbientLight,DirectionalLight} from 'three';
 import {gameModule} from '../arcade/session';
 import {world} from '../arcade/scene3d';
 import {bestOf,pads} from '../arcade/canvas';
 import {changeLane,lanePosition,obstacleHit,runnerSpeed,type ObstacleKind} from './model';
+import {adaptiveQuality,renderQualities,type RenderQuality} from '../arcade/render-quality';
+import release from './game.json';
 
 type Entity={slot:Mesh;lane:number;kind:ObstacleKind|'coin';alive:boolean};
-export const module=gameModule({
+export const module={...gameModule({
   instructions:'Change lanes, jump over blocks and slide under beams. Use arrows or WASD. Swipe on the course or use the controls below.',
   create(api,progress){
     const {scene,camera,canvas,quality,render,dispose}=world(api,'Infinite Runner 3D course');
-    scene.background=new Color('#151937');scene.fog=new Fog(0x151937,15,58);
+    canvas.style.width='min(100%,640px,max(220px,calc((100dvh - 170px) * 1.6)))';
+    scene.background=new Color('#23314a');scene.fog=new Fog(0x23314a,16,64);
     scene.add(new AmbientLight(0xb0b9f4,1.3));
     const sun=new DirectionalLight(0xffd6bc,2);sun.position.set(4,12,5);scene.add(sun);
-    const road=new Mesh(new BoxGeometry(5.5,.16,95),new MeshLambertMaterial({color:0x243d50}));
+    const road=new Mesh(new BoxGeometry(5.5,.16,95),new MeshLambertMaterial({color:0x304353}));
     road.position.set(0,-.09,-40);scene.add(road);
+    const ground=new Mesh(new BoxGeometry(75,.15,100),new MeshLambertMaterial({color:0x3b4557}));
+    ground.position.set(0,-.18,-43);scene.add(ground);
     const qualityPicker=document.createElement('select');qualityPicker.setAttribute('aria-label','Runner render quality');
-    for(const option of ['Standard','Low'])qualityPicker.add(new Option(option,option));
+    for(const option of renderQualities)qualityPicker.add(new Option(option,option));
     const label=document.createElement('label');label.append('Quality ',qualityPicker);api.setup.append(label);
 
-    const avatar=new Mesh(new BoxGeometry(.54,1.05,.42),new MeshLambertMaterial({color:0x22d3ee}));
+    const avatar=new Group();
+    const suit=new MeshLambertMaterial({color:0x4ac3d6});
+    const trim=new MeshLambertMaterial({color:0x183445});
+    const avatarPart=(w:number,h:number,d:number,material:MeshLambertMaterial,x:number,y:number,z=0)=>{
+      const part=new Mesh(new BoxGeometry(w,h,d),material);
+      part.position.set(x,y,z);avatar.add(part);
+      return part;
+    };
+    avatarPart(.40,.42,.30,suit,0,.65);
+    avatarPart(.25,.24,.25,suit,0,.98);
+    avatarPart(.21,.065,.04,trim,0,1.00,.13);
+    const legs=[-.105,.105].map(x=>avatarPart(.13,.39,.15,trim,x,.22));
+    const arms=[-.255,.255].map(x=>avatarPart(.105,.35,.13,suit,x,.64));
     scene.add(avatar);
-    const stripes:Array<{mesh:Mesh;start:number}>=[];
+    const shadow=new Mesh(new CircleGeometry(.38,14),new MeshBasicMaterial({color:0x0b1520,transparent:true,opacity:.34,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+    const transform=new Object3D();
     const stripeGeo=new BoxGeometry(.035,.013,1.35),stripeMaterial=new MeshBasicMaterial({color:0xb4aeca});
-    for(let i=0;i<18;i++)for(const x of [-.8,.8]){
-      const mesh=new Mesh(stripeGeo,stripeMaterial);mesh.position.set(x,0,-i*4);
-      scene.add(mesh);stripes.push({mesh,start:-i*4});
-    }
-    const palms:Array<{mesh:Mesh;start:number}>=[];
-    const treeGeometry=new ConeGeometry(.88,2.8,5),treeMaterial=new MeshLambertMaterial({color:0x54749a});
-    for(let i=0;i<24;i++){
-      const mesh=new Mesh(treeGeometry,treeMaterial);
-      mesh.position.set((i%2?1:-1)*(3.7+(i%4)*.8),1.4,-Math.floor(i/2)*5);
-      mesh.rotation.y=i*.71;
-      scene.add(mesh);palms.push({mesh,start:mesh.position.z});
-    }
+    const stripes=new InstancedMesh(stripeGeo,stripeMaterial,36);
+    const trees=new InstancedMesh(new ConeGeometry(.85,3.2,6),new MeshLambertMaterial({color:0x4f7e7d}),28);
+    const posts=new InstancedMesh(new BoxGeometry(.16,1.15,.16),new MeshLambertMaterial({color:0xf2a967}),16);
+    for(const mesh of [stripes,trees,posts]){mesh.frustumCulled=false;scene.add(mesh);}
+    const detail=adaptiveQuality(quality,preset=>{
+      trees.count=preset==='Low'?12:preset==='Medium'?18:28;
+      posts.visible=preset==='High'||preset==='Ultra';
+      posts.count=preset==='Ultra'?16:10;
+    });
     const geometries={
       barrier:new BoxGeometry(1.1,.65,.65),beam:new BoxGeometry(1.32,.34,.7),coin:new TorusGeometry(.21,.07,6,12),
     };
@@ -79,21 +95,48 @@ export const module=gameModule({
     for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{finger=undefined;},{signal:api.signal});
     pads(api,[['Left',()=>change(-1)],['Right',()=>change(1)],['Jump',jump],['Slide',duck]]);
     function draw(){
-      avatar.position.set(x,y+(slide>0?.24:.53),0);
+      const reduced=api.reduced(),grounded=y===0;
+      const stride=reduced||slide>0||!grounded?0:Math.sin(distance*1.8)*.58;
+      avatar.position.set(x,y+(reduced?0:Math.abs(stride)*.055),0);
       avatar.scale.y=slide>0?.43:1;
-      camera.position.set(x*.23,3.8,6.2);camera.lookAt(0,.5,-10);
-      stripes.forEach(({mesh,start})=>mesh.position.z=((start+distance+72)%72+72)%72-67);
-      palms.forEach(({mesh,start})=>mesh.position.z=((start+distance+65)%65+65)%65-60);
+      legs.forEach((leg,index)=>{leg.rotation.x=index===0?stride:-stride;});
+      arms.forEach((arm,index)=>{arm.rotation.x=index===0?-stride:stride;});
+      shadow.position.set(x,.005,0);shadow.scale.setScalar(1-Math.min(y,.9)*.3);
+      camera.position.set(reduced?0:x*.23,3.8+(reduced?0:y*.12),6.2);camera.lookAt(0,.5,-10);
+      for(let index=0;index<stripes.count;index++){
+        transform.position.set(index%2?.8:-.8,0,wrap(-Math.floor(index/2)*4,72,67));
+        transform.rotation.set(0,0,0);transform.scale.setScalar(1);
+        transform.updateMatrix();stripes.setMatrixAt(index,transform.matrix);
+      }
+      stripes.instanceMatrix.needsUpdate=true;
+      for(let index=0;index<trees.count;index++){
+        const size=.68+(index%5)*.19;
+        transform.position.set((index%2?1:-1)*(3.8+(index%4)*.7),1.6*size,wrap(-Math.floor(index/2)*5,70,65));
+        transform.rotation.y=index*.71;transform.scale.setScalar(size);
+        transform.updateMatrix();trees.setMatrixAt(index,transform.matrix);
+      }
+      trees.instanceMatrix.needsUpdate=true;
+      if(posts.visible){
+        for(let index=0;index<posts.count;index++){
+          transform.position.set(index%2?2.9:-2.9,.55,wrap(-Math.floor(index/2)*9,72,67));
+          transform.rotation.y=0;transform.scale.setScalar(1);
+          transform.updateMatrix();posts.setMatrixAt(index,transform.matrix);
+        }
+        posts.instanceMatrix.needsUpdate=true;
+      }
       const label=Math.floor(distance)+' m / Coins '+coins+' / Best '+best+' m';
       if(label!==lastLabel){api.stats.textContent=label;lastLabel=label;}
       render();
+    }
+    function wrap(start:number,length:number,back:number){
+      return ((start+distance)%length+length)%length-back;
     }
     function reset(){
       const record = Math.floor(distance)>best;
       best=Math.max(best,Math.floor(distance));
       lane=x=y=vy=slide=distance=coins=rows=0;next=0;finger=undefined;
       for(const entity of pool)entity.alive=entity.slot.visible=false;
-      quality(qualityPicker.value==='Low');draw();
+      detail.reset(qualityPicker.value as RenderQuality);draw();
       if(record)api.save();
     }
     reset();
@@ -126,9 +169,10 @@ export const module=gameModule({
           }
           if(position.z>5)entry.alive=entry.slot.visible=false;
         }
-        draw();
+        if(detail.shouldRender(dt))draw();
       },
-      input:action,snapshot:()=>({best:Math.max(best,Math.floor(distance))}),dispose,
+      input:action,snapshot:()=>({best:Math.max(best,Math.floor(distance))}),
+      dispose(){stripes.dispose();trees.dispose();posts.dispose();dispose();},
     };
   },
-});
+}),version:release.version};

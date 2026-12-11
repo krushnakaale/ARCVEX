@@ -1,12 +1,16 @@
-param([string]$GameId, [int]$Port=9245)
+param([string]$GameId, [int]$Port=9245,[string]$ExecutablePath)
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
-$title = (Get-Content -Raw -LiteralPath 'scripts/arcade-games.json' | ConvertFrom-Json).PSObject.Properties[$GameId].Value
+$title = if ($GameId -eq 'snake') { 'Snake Evolution' } else {
+  (Get-Content -Raw -LiteralPath 'scripts/arcade-games.json' | ConvertFrom-Json).PSObject.Properties[$GameId].Value
+}
 if (-not $title) { throw 'Unknown game.' }
 $file = ($title -replace '[^A-Za-z0-9]+','-') + '.exe'
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--enable-unsafe-swiftshader --remote-debugging-port=' + $Port
 $env:ARCVEX_SNAKE_PROFILE_DIR = Join-Path (Get-Location) ('.snake-native/check-' + $GameId + '-' + [Guid]::NewGuid().ToString('n'))
-$path = (Resolve-Path -LiteralPath ('.snake-native/' + $GameId + '/' + $file)).Path
+$directory = if ($GameId -eq 'snake') { 'windows' } else { $GameId }
+if (!$ExecutablePath) { $ExecutablePath = '.snake-native/' + $directory + '/' + $file }
+$path = (Resolve-Path -LiteralPath $ExecutablePath).Path
 $game = Start-Process -FilePath $path -WindowStyle Hidden -PassThru
 try {
   node scripts/check-windows.mjs $Port $GameId $title

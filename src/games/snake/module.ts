@@ -1,7 +1,7 @@
 import type { GameHost, GameModule, GameSession } from '../sdk';
 import { snakeAudio } from './audio';
 import game from './game.json';
-import { createRound, enqueueDirection, speeds, step, type Cell, type Difficulty, type Direction } from './model';
+import { createRound, enqueueDirection, step, tickInterval, type Cell, type Difficulty, type Direction } from './model';
 import { readProfile } from './profile';
 import { createRenderer } from './renderer';
 import styles from './snake.css?inline';
@@ -21,7 +21,7 @@ export const snakeModule: GameModule = {
 async function makeSession(container:HTMLElement, host:GameHost, progress:unknown, signal:AbortSignal): Promise<GameSession> {
   signal.throwIfAborted();
   const listeners = new AbortController();
-  const audio = snakeAudio();
+  const audio = snakeAudio(host.effectsVolume);
   const profile = readProfile(progress,host.preferences.sound);
   audio.setEnabled(profile.sound);
   let phase: 'ready'|'playing'|'paused'|'over' = 'ready';
@@ -122,6 +122,7 @@ async function makeSession(container:HTMLElement, host:GameHost, progress:unknow
     elapsed = 0;
     burst = undefined;
     phase = 'playing';
+    host.roundStarted?.();
     host.playing?.(true);
     refresh();
     board.focus({preventScroll:true});
@@ -199,7 +200,7 @@ async function makeSession(container:HTMLElement, host:GameHost, progress:unknow
 
   const renderer = createRenderer(canvas,delta => {
     if (phase !== 'playing' && !changed) return;
-    const interval = speeds[profile.difficulty];
+    let interval = tickInterval(profile.difficulty,round.score);
     if (phase === 'playing') {
       elapsed += Math.min(delta,100);
       if (burst) burst.time += delta;
@@ -211,6 +212,7 @@ async function makeSession(container:HTMLElement, host:GameHost, progress:unknow
         if (round.score !== before.score) {
           audio.food();
           if (!reducedMotion() && before.food) burst = {cell:before.food,time:0};
+          interval = tickInterval(profile.difficulty,round.score);
           host.score(round.score);
           if (round.score > profile.highScore) {profile.highScore = round.score;save();}
           scores();
@@ -226,7 +228,7 @@ async function makeSession(container:HTMLElement, host:GameHost, progress:unknow
       }
     }
     changed = false;
-    return {round,previous,ratio:reducedMotion() ? 1 : Math.min(1,elapsed / interval),
+    return {round,previous,difficulty:profile.difficulty,ratio:reducedMotion() ? 1 : Math.min(1,elapsed / interval),
       burst:burst && burst.time < 175 ? {cell:burst.cell,progress:burst.time / 175} : undefined};
   },host.fail);
   let disposed = false;

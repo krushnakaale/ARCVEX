@@ -1,3 +1,4 @@
+import runtime from '../arcade-version.json';
 import type { GameHost, GameModule } from '../sdk';
 import { snakeAudio } from '../snake/audio';
 import style from './style.css?inline';
@@ -8,6 +9,7 @@ export type ArcadeAPI = {
   active: () => boolean; pause: () => void;
   finish: (message:string, score?:number)=>void;
   sound: () => void; save: () => void;
+  ambience: (frequency:number,intensity:number,shape:OscillatorType) => void;
 };
 type Logic = {
   reset:()=>void; input?:(key:string)=>boolean;
@@ -22,12 +24,12 @@ type Options = {
 
 export function gameModule(options:Options): GameModule {
   return {
-    version:'1.0.0',
+    version:runtime.version,
     async initialize(container:HTMLElement,host:GameHost,progress:unknown,outer:AbortSignal) {
       outer.throwIfAborted();
       const controller = new AbortController();
       const signal = controller.signal;
-      const audio = snakeAudio();
+      const audio = snakeAudio(host.effectsVolume);
       const element = document.createElement('section');
       element.className = 'arcade-session';
       element.innerHTML = `<div class="arcade-stats" aria-live="polite"></div><div class="arcade-stage" tabindex="-1"></div>
@@ -92,7 +94,7 @@ export function gameModule(options:Options): GameModule {
         audio.unlock();
         audio.button();
         phase = 'playing';
-        if (reset) logic.reset();
+        if (reset) {logic.reset();host.roundStarted?.();}
         time = 0;
         host.playing?.(true);
         refresh();
@@ -103,6 +105,7 @@ export function gameModule(options:Options): GameModule {
         if (phase !== 'playing') return;
         phase = 'paused';
         cancelAnimationFrame(raf);
+        audio.silence();
         host.playing?.(false);
         refresh();
       }
@@ -111,6 +114,7 @@ export function gameModule(options:Options): GameModule {
         summary = message;
         phase = 'ended';
         cancelAnimationFrame(raf);
+        audio.silence();
         host.playing?.(false);
         if (score !== undefined) host.score(score);
         audio.end();
@@ -121,7 +125,10 @@ export function gameModule(options:Options): GameModule {
       try {
         logic = options.create({root:element,stage,setup,stats,signal,
           reduced:()=>motion.matches || document.documentElement.dataset.motion === 'reduced',
-          active:()=>phase === 'playing',pause,finish,sound:()=>audio.food(),save:persist},progress);
+          active:()=>phase === 'playing',pause,finish,sound:()=>audio.food(),save:persist,
+          ambience:(frequency,intensity,shape)=>{
+            if(phase==='playing')audio.ambience(frequency,intensity,shape);
+          }},progress);
       } catch (error) {
         controller.abort();audio.dispose();element.remove();throw error;
       }

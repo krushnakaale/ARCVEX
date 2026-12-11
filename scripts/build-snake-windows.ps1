@@ -1,6 +1,7 @@
 param(
   [ValidatePattern('^[a-z][a-z0-9-]*$')][string]$GameId = 'snake',
   [switch]$SkipWebBuild,
+  [string]$OutputDirectory,
   [string]$WebViewSdk = '.snake-native/webview2',
   [string]$VsDevCmd = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/18/BuildTools/Common7/Tools/VsDevCmd.bat"
 )
@@ -27,6 +28,9 @@ if ($GameId -eq 'snake') {
   $build = Join-Path $repo ('.snake-native/' + $GameId)
   $license = 'LICENSE'
 }
+$release = 'src/games/' + $GameId + '/game.json'
+$version = if (Test-Path -LiteralPath $release) { (Get-Content -Raw -LiteralPath $release | ConvertFrom-Json).version } else { '1.0.0' }
+if ($OutputDirectory) { $build = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory) }
 $file = ($title -replace '[^A-Za-z0-9]+','-') + '.exe'
 New-Item -Path $build -ItemType Directory -Force | Out-Null
 $html = [IO.File]::ReadAllText((Join-Path $repo ($output + '/index.html')))
@@ -36,7 +40,9 @@ $html = $html.Replace($asset.Groups[0].Value,'src="./game.js"')
 [IO.File]::WriteAllText((Join-Path $build 'index.html'),$html,[Text.UTF8Encoding]::new($false))
 Copy-Item -LiteralPath (Join-Path $repo ($output + '/' + $asset.Groups[1].Value)) -Destination (Join-Path $build 'game.js')
 Copy-Item -LiteralPath (Join-Path $repo $license) -Destination (Join-Path $build 'phaser-license.txt')
-$resources = (Get-Content -Raw -LiteralPath 'standalone/snake/windows/game.rc').Replace('Snake Evolution',$title).Replace('Snake-Evolution.exe',$file)
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a three-part executable version.' }
+$resourceVersion = ($version -replace '\.', ',') + ',0'
+$resources = (Get-Content -Raw -LiteralPath 'standalone/snake/windows/game.rc').Replace('Snake Evolution',$title).Replace('Snake-Evolution.exe',$file).Replace('1,0,0,0',$resourceVersion).Replace('1.0.0',$version)
 [IO.File]::WriteAllText((Join-Path $build 'game.rc'),$resources)
 $source = Join-Path $repo 'standalone/snake/windows/host.cpp'
 Push-Location -LiteralPath $build

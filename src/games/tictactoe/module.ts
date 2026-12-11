@@ -1,8 +1,9 @@
 import { gameModule } from '../arcade/session';
 import { choose, other, place, result, type Board, type Difficulty, type Mark } from './model';
 import style from './board.css?inline';
+import release from './game.json';
 
-export const module = gameModule({
+export const module = {...gameModule({
   instructions:'Make a line of three. Use the arrow keys and Enter, or tap a square.',
   create(api,progress) {
     const css = document.createElement('style');
@@ -33,9 +34,13 @@ export const module = gameModule({
     const squares = Array.from({length:9},(_,index)=>{
       const button = document.createElement('button');
       button.type = 'button';
+      const glyph = document.createElement('span');
+      glyph.className = 'ttt-mark';
+      glyph.setAttribute('aria-hidden','true');
+      button.append(glyph);
       button.addEventListener('click',()=>move(index),{signal:api.signal});
       grid.append(button);
-      return button;
+      return {button,glyph};
     });
 
     function render() {
@@ -43,9 +48,10 @@ export const module = gameModule({
         versusAI && turn === 'O' ? 'Computer turn' : turn + ' to move';
       status.textContent = turnLabel;
       statsLine.textContent = 'Wins ' + stats.wins + ' / Losses ' + stats.losses + ' / Draws ' + stats.draws;
-      squares.forEach((button,index)=>{
+      grid.dataset.outcome = winner?.winner ?? '';
+      squares.forEach(({button,glyph},index)=>{
         const mark = board[index];
-        button.textContent = mark ?? '';
+        if (glyph.textContent !== (mark ?? '')) glyph.textContent = mark ?? '';
         button.dataset.mark = mark ?? '';
         button.classList.toggle('winning',winner?.line.some(value=>value===index) ?? false);
         button.tabIndex = selected === index ? 0 : -1;
@@ -88,7 +94,7 @@ export const module = gameModule({
         if (offset !== undefined) {
           selected = (selected+offset+9)%9;
           render();
-          squares[selected].focus();
+          squares[selected].button.focus();
           return true;
         }
         if (key === 'enter' || key === ' ') {move(selected);return true;}
@@ -97,4 +103,4 @@ export const module = gameModule({
       snapshot:()=>({...stats,mode:mode.value,level:level.value}),
     };
   },
-});
+}),version:release.version};

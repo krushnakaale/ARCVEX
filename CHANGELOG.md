@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Added real gameplay captures to featured games, game details, and the launcher, with keyboard and touch instructions while a game loads.
+- Added six soundtrack arrangements to Settings while preserving each game's original playlist and existing sound preferences.
+- Updated Snake Evolution with three difficulty-specific arenas and gradual speed progression. Existing offline installations remain launchable.
+- Refined the AI Tic Tac Toe board with tactile tiles and reduced-motion-aware move and round feedback.
+- Refined Tetris Reloaded block materials, drop transitions, and line-clear feedback while preserving collision and scoring rules.
+- Added gradual acceleration, keyboard and touch braking, synthesized engine audio, and a sunset track to Turbo Racing.
+- Added layered space scenery, spacecraft detail, and distinct formation patterns to Galaxy Defender.
+- Added textured Maze Escape 3D corridors, synthesized ambience, and five render-quality options, with reduced resolution and render frequency available on slower devices.
+- Updated Chess Intelligence with a material-inspired board and short move transitions that respect reduced motion.
+- Added a running animation, more varied scenery, instanced rendering, and adaptive graphics to Infinite Runner 3D.
+- Added an opt-in original Bollywood-inspired soundtrack with separate playlists for all eight browser games.
+- Added independent music and effects volumes and retained launch support for earlier offline game bundles.
+
 ## 1.0.0-rc.1
 
 - Added AI Tic Tac Toe, Tetris Reloaded, Turbo Racing, Galaxy Defender, Maze Escape 3D, Chess Intelligence and Infinite Runner 3D.

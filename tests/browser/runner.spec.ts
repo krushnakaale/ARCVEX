@@ -8,8 +8,8 @@ test('Infinite Runner 3D runs offline, handles jump and slide, and remembers dis
  await page.getByRole('link',{name:'Play now'}).click();
  await page.getByRole('combobox',{name:'Runner render quality'}).selectOption('Low');
  await page.getByRole('button',{name:'Start game'}).click();
- await page.getByRole('button',{name:'Jump',exact:true}).click();
- await page.getByRole('button',{name:'Left',exact:true}).click();
+ await page.keyboard.press('ArrowUp');
+ await page.keyboard.press('ArrowLeft');
  await expect(page.getByLabel('Infinite Runner 3D course')).toHaveAttribute('width','320');
  await expect(page.locator('.arcade-stats')).toContainText(/^[1-9]/);
  await page.getByRole('button',{name:'Slide',exact:true}).click();
@@ -26,6 +26,7 @@ test('Infinite Runner 3D standalone touch controls fit at 360 px',async ({browse
    const page=await context.newPage();
    await page.goto('http://localhost:4174/standalone/runner/index.html');
    await page.getByRole('button',{name:'Start game'}).tap();
+   await expect(page.getByLabel('Infinite Runner 3D course')).toHaveAttribute('width','480');
    await page.getByRole('button',{name:'Right',exact:true}).tap();
    await page.getByRole('button',{name:'Jump',exact:true}).tap();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360);

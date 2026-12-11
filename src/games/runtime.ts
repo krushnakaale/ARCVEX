@@ -5,7 +5,7 @@ import type { GameRelease } from './registry';
 import type { GameHost } from './sdk';
 
 type RuntimeEvents = {
-  exit:()=>void; requestExit:()=>void; loading:(value:number)=>void; dirty:(value:boolean)=>void; error:(error:unknown)=>void;
+  playback:(active:boolean)=>void; roundStarted:()=>void; exit:()=>void; requestExit:()=>void; loading:(value:number)=>void; dirty:(value:boolean)=>void; error:(error:unknown)=>void;
 };
 
 export async function openGame(id:string, release:GameRelease, container:HTMLElement, signal:AbortSignal, events:RuntimeEvents) {
@@ -56,6 +56,7 @@ export async function openGame(id:string, release:GameRelease, container:HTMLEle
     if (closed) return;
     closed = true;
     stopClock();
+    events.playback(false);
     clearInterval(autosave);
     signal.removeEventListener('abort',abort);
     if (!initialized) return;
@@ -85,8 +86,11 @@ export async function openGame(id:string, release:GameRelease, container:HTMLEle
     loading(progress) {
       if (!closed && Number.isFinite(progress)) events.loading(Math.min(1,Math.max(0,progress)));
     },
+    roundStarted(){if(!closed)events.roundStarted();},
+    effectsVolume:()=>usePlayer.getState().data.preferences.effectsVolume,
     playing(active) {
       if (closed) return;
+      events.playback(active);
       if (!active) stopClock();
       else if (activeSince === undefined) activeSince = performance.now();
     },
@@ -110,7 +114,7 @@ export async function openGame(id:string, release:GameRelease, container:HTMLEle
       if (closed || activeSince !== undefined) return;
       await session.start();
       if (closed) return;
-      if (!session.managesPlayback) activeSince = performance.now();
+      if (!session.managesPlayback) {activeSince = performance.now();events.playback(true);}
       if (session.snapshot) autosave = setInterval(() => {
         if (activeSince !== undefined) void checkpoint().catch(console.error);
       },15_000);
@@ -119,17 +123,19 @@ export async function openGame(id:string, release:GameRelease, container:HTMLEle
       if (closed || activeSince === undefined) return;
       session.pause();
       stopClock();
+      events.playback(false);
       await checkpoint();
     },
     resume() {
       if (closed || activeSince !== undefined) return;
       session.resume();
       activeSince = performance.now();
+      events.playback(true);
     },
     async restart() {
       if (closed) return;
       await session.restart();
-      if (!closed && !session.managesPlayback && activeSince === undefined) activeSince = performance.now();
+      if (!closed && !session.managesPlayback && activeSince === undefined) {activeSince = performance.now();events.playback(true);}
     },
     exit: () => close(true),
     checkpoint,

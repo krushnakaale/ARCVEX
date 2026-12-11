@@ -12,6 +12,8 @@ export interface GameHost {
   loading(progress: number): void;
   setDirty(dirty: boolean): void;
   playing?(active: boolean): void;
+  effectsVolume?(): number;
+  roundStarted?(): void;
   fail(error: unknown): void;
 }
 
