@@ -1,0 +1,14 @@
+{
+  "gameId": "snake",
+  "version": "1.0.0",
+  "platform": "windows",
+  "architecture": "x64",
+  "format": "exe",
+  "bytes": 1397760,
+  "releaseDate": "2026-12-10",
+  "url": "/game-builds/snake/1.0.0/Snake-Evolution.exe",
+  "sha256": "406d92e4aeb3a142edf4dbd9356382326d743e59d736a59cc0053626c7c6858f",
+  "requirements": "Windows x64 with Microsoft Edge WebView2 Runtime.",
+  "releaseNotes": "First standalone Windows release. This build is unsigned.",
+  "availability": "available"
+}

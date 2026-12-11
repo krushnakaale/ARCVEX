@@ -55,3 +55,33 @@ ARCVEX is a modern cross-platform gaming platform featuring 2D and 3D games, ins
 > **Project status:** Active development. Eight games are planned; playable games and native Windows/Android downloads will be added as verified builds become available.
 
 The platform is designed around a responsive game library, a browser game launcher, and an extensible game integration system. Features and native distributions are released incrementally, with functionality prioritized over quantity.
+
+## About the Developer
+
+### Krushna Kale
+
+**Computer Science & Engineering Student | Technology Enthusiast | Creator of ARCVEX**
+
+I'm Krushna Kale, a Computer Science and Engineering student passionate about programming, artificial intelligence, game development, and building innovative digital experiences.
+
+I created ARCVEX with a vision to bring multiple games together into a unified, accessible, and cross-platform gaming ecosystem. The project focuses on responsive design, seamless gameplay, offline accessibility, and performance-driven development.
+
+My goal is to transform creative ideas into practical digital solutions while continuously exploring modern technologies and improving my technical skills.
+
+### Areas of Interest
+
+- Full-Stack Web Development
+- Artificial Intelligence & Machine Learning
+- Game Development
+- Python Programming
+- Cybersecurity
+- Software Architecture & Automation
+
+### Connect With Me
+
+- GitHub: [https://github.com/krushnakaale](https://github.com/krushnakaale)
+- LinkedIn: [https://linkedin.com/in/krushnakaale](https://linkedin.com/in/krushnakaale)
+- Instagram: [https://instagram.com/krushnakaale](https://instagram.com/krushnakaale)
+- Portfolio: [https://krushnakaale.vercel.app](https://krushnakaale.vercel.app)
+
+**Build with curiosity. Create with purpose. Evolve with technology.**

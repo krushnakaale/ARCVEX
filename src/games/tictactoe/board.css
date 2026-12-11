@@ -1,0 +1,9 @@
+.ttt-board {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,18rem);margin:auto}
+.ttt-board button {aspect-ratio:1;font-size:clamp(1.5rem,7vmin,3.2rem);font-weight:800;line-height:1}
+.ttt-board button[data-mark=X] {color:#22d3ee}
+.ttt-board button[data-mark=O] {color:#ffd481}
+.ttt-board button.winning {background:#163946;border-color:#22d3ee;animation:arcvex-line .3s ease-out}
+@keyframes arcvex-line {from{transform:scale(.93)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce) {.ttt-board button.winning{animation:none}}
+[data-motion=reduced] .ttt-board button.winning{animation:none}
+@media (max-height:500px) and (orientation:landscape) {.ttt-board{width:min(100%,17rem,calc(100dvh - 125px))}}

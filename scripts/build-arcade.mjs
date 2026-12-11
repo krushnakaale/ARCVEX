@@ -1,0 +1,34 @@
+import { build } from 'vite';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+
+const games = JSON.parse(await readFile('scripts/arcade-games.json','utf8'));
+const manifests = {};
+for (const [id,title] of Object.entries(games)) {
+  const source = resolve('src/games',id,'module.ts');
+  const standalone = process.argv.includes('--standalone');
+  const directory = standalone ? 'dist-games/' + id : '.arcade-build/' + id;
+  const entry = '.arcade-build/standalone-' + id + '.ts';
+  if (standalone) {
+    await mkdir('.arcade-build',{recursive:true});
+    await writeFile(entry, `import { module } from '../src/games/${id}/module'; import { mountGame } from '../src/games/arcade/independent'; mountGame(module,${JSON.stringify(id)},${JSON.stringify(title)});`);
+  }
+  await build({
+    configFile:false,publicDir:false,logLevel:'warn',
+    build:{
+      outDir:directory,emptyOutDir:true,
+      lib:{entry:standalone ? entry : source,formats:['es'],fileName:()=>standalone ? 'game.js' : 'runtime.js'},
+    },
+  });
+  if (standalone) {
+    const shell = (await readFile('standalone/snake/index.html','utf8'))
+      .replaceAll('Snake Evolution',title).replace('../../src/games/snake/standalone-entry.ts','./game.js');
+    await writeFile(directory+'/index.html',shell);
+  } else {
+    const data = await readFile(directory+'/runtime.js');
+    manifests[id] = {gameId:id,version:'1.0.0',releaseNotes:'Initial browser release',
+      assets:[{url:`/game-assets/${id}/1.0.0/runtime.js`,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}]};
+  }
+}
+if (!process.argv.includes('--standalone')) await writeFile('.arcade-build/manifests.json',JSON.stringify(manifests));

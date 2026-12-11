@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d12">
+  <meta name="description" content="Snake Evolution, the standalone arcade game from ARCVEX.">
+  <title>Snake Evolution</title>
+  <style>
+    * {box-sizing:border-box}
+    html {color-scheme:dark;background:#090d12;color:#f3f9fb;font:16px/1.45 system-ui,sans-serif}
+    body {margin:0}
+    main {margin:auto;max-width:52rem;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+    header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    h1 {font-size:clamp(1.35rem,4vw,2rem);margin:0}
+    header button,#start-session {background:#14232e;color:#f3f9fb;border:1px solid #263a46;min-height:44px;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+    button:focus-visible {outline:2px solid #22d3ee;outline-offset:3px}
+    [hidden] {display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Snake Evolution</h1><div>
+      <button type="button" id="full" hidden>Fullscreen</button>
+      <button type="button" id="exit" hidden>Exit</button>
+    </div></header>
+    <p role="status" id="status"></p>
+    <button type="button" id="start-session" hidden>Open game</button>
+    <div id="play"></div>
+  </main>
+  <script type="module" src="../../src/games/snake/standalone-entry.ts"></script>
+</body>
+</html>
