@@ -50,7 +50,7 @@ static HRESULT serve(ICoreWebView2WebResourceRequestedEventArgs* args) {
     }
     ComPtr<ICoreWebView2WebResourceResponse> response;
     const auto headers = html
-        ? L"Content-Type: text/html; charset=utf-8\r\nContent-Security-Policy: default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'\r\n"
+        ? L"Content-Type: text/html; charset=utf-8\r\nContent-Security-Policy: default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; object-src 'none'\r\n"
         : L"Content-Type: application/javascript; charset=utf-8\r\n";
     const auto result = environment->CreateWebResourceResponse(stream.Get(), stream ? 200 : 404,
         stream ? L"OK" : L"Not Found", headers, &response);
@@ -128,7 +128,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         fail(window, E_FAIL); CoUninitialize(); return 1;
     }
     const auto profile = profileOverride ? std::filesystem::path(profileOverride)
-        : std::filesystem::path(local) / L"ArcVex" / L"SnakeEvolution";
+        : std::filesystem::path(local) / L"ArcVex" / gameTitle;
     CoTaskMemFree(local);
     const auto status = CreateCoreWebView2EnvironmentWithOptions(nullptr, profile.c_str(), nullptr,
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(

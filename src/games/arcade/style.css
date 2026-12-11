@@ -21,7 +21,7 @@
 .arcade-toolbar,.arcade-pads {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .arcade-board {display:block;margin:auto;max-width:100%;height:auto;background:#090d12;border:1px solid var(--line);border-radius:12px}
 .arcade-session :is(button,select) {touch-action:manipulation}
-.arcade-session[data-phase=ready] .arcade-pads,.arcade-session[data-phase=ended] .arcade-pads {display:none}
+.arcade-session:not([data-phase=playing]) .arcade-pads {display:none}
 @media (orientation:landscape) and (max-height:525px) {
   .arcade-session {gap:5px}
   .arcade-menu {gap:4px}

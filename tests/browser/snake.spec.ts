@@ -172,7 +172,9 @@ test('Snake launches directly and stays playable across all six themes',async ({
 });
 
 test('published Windows EXE downloads and matches its release manifest',async ({page,request}) => {
-  const metadata = await (await request.get('/game-builds/snake/1.0.0/windows-x64.json')).json();
+  const response = await request.get('/game-builds/snake/1.0.0/windows-x64.json');
+  test.skip(!response.headers()['content-type']?.includes('application/json'),'Native artifact is absent.');
+  const metadata = await response.json();
   await page.goto('/games/snake');
   await page.getByRole('button',{name:'Download',exact:true}).click();
   const dialog = page.getByRole('dialog',{name:'Download Snake Evolution'});

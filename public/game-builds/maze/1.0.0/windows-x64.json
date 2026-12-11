@@ -1,0 +1,14 @@
+{
+  "gameId": "maze",
+  "version": "1.0.0",
+  "platform": "windows",
+  "architecture": "x64",
+  "format": "exe",
+  "bytes": 834048,
+  "releaseDate": "2026-12-10",
+  "url": "/game-builds/maze/1.0.0/Maze-Escape-3D.exe",
+  "sha256": "42c47212d685a69f8a8652dbb602c39a3e18eca946bf8b68acbd7f8ce1e8b8eb",
+  "requirements": "Windows x64 and Microsoft Edge WebView2 Runtime.",
+  "releaseNotes": "Standalone Windows release tested in WebView2. Unsigned.",
+  "availability": "available"
+}

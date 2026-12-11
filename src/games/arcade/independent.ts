@@ -33,13 +33,26 @@ export function mountGame(game:GameModule,id:string,name:string) {
       status.textContent='';exit.hidden=false;full.hidden=!host.fullscreenSupported;
     } catch(error) {host.fail(error);}
   }
+  async function close(){
+    const current=session;
+    if(!current)return;
+    const checkpoint=await current.session.snapshot?.();
+    if(checkpoint!==undefined){
+      try{await host.save(checkpoint);}catch(error){console.error('Standalone checkpoint failed',error);}
+    }
+    await current.exit();
+  }
   exit.onclick=()=>{
     const bridge=(window as Window & {chrome?:{webview?:{postMessage(message:string):void}}}).chrome?.webview;
-    void session?.exit().then(()=>bridge?.postMessage('snake-exit')).catch(host.fail);
+    void close().then(()=>bridge?.postMessage('snake-exit')).catch(host.fail);
   };
   full.onclick=()=>void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(host.fail);
   start.onclick=()=>void open();
-  window.addEventListener('pagehide',()=>void session?.exit().catch(console.error));
+  window.addEventListener('pagehide',()=>{
+    const checkpoint=session?.session.snapshot?.();
+    if(checkpoint&&typeof (checkpoint as Promise<unknown>).then!=='function')void host.save(checkpoint).catch(console.error);
+    void session?.exit().catch(console.error);
+  });
   window.addEventListener('pageshow',event=>{if(event.persisted&&!session)void open();});
   void open();
 }

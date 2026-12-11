@@ -1,0 +1,14 @@
+{
+  "gameId": "galaxy",
+  "version": "1.0.0",
+  "platform": "windows",
+  "architecture": "x64",
+  "format": "exe",
+  "bytes": 205312,
+  "releaseDate": "2026-12-10",
+  "url": "/game-builds/galaxy/1.0.0/Galaxy-Defender.exe",
+  "sha256": "0a117839a78ef014f657bed924bb8e233dadae2fb6924d9639f5df0fa3784cc3",
+  "requirements": "Windows x64 and Microsoft Edge WebView2 Runtime.",
+  "releaseNotes": "Standalone Windows release tested in WebView2. Unsigned.",
+  "availability": "available"
+}

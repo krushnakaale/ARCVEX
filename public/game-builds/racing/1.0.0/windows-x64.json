@@ -1,0 +1,14 @@
+{
+  "gameId": "racing",
+  "version": "1.0.0",
+  "platform": "windows",
+  "architecture": "x64",
+  "format": "exe",
+  "bytes": 203776,
+  "releaseDate": "2026-12-10",
+  "url": "/game-builds/racing/1.0.0/Turbo-Racing.exe",
+  "sha256": "c02d7f4b4ef3eef86e32ac1a500ca6f34cf92d1619625663a1991870756ffa2f",
+  "requirements": "Windows x64 and Microsoft Edge WebView2 Runtime.",
+  "releaseNotes": "Standalone Windows release tested in WebView2. Unsigned.",
+  "availability": "available"
+}

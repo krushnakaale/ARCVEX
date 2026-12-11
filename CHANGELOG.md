@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.1
+
+- Added AI Tic Tac Toe, Tetris Reloaded, Turbo Racing, Galaxy Defender, Maze Escape 3D, Chess Intelligence and Infinite Runner 3D.
+- Added separate standalone web builds, local Windows packaging, verified offline bundles, and per-game saves and touch controls.
+- Preserved the Snake release, the ARCVEX SDK, six themes, and the download and profile storage systems.
+
+
 ## 0.4.0
 
 - Released Snake Evolution with three difficulties, desktop and mobile controls, effects, and persistent high scores.

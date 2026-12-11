@@ -1,0 +1,13 @@
+.chess-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,25rem);margin:auto;border:2px solid #304d62;border-radius:8px;overflow:hidden}
+.chess-grid button{position:relative;min-height:0;aspect-ratio:1;border:0;border-radius:0;padding:0;font:clamp(1rem,6vmin,2rem)/1 system-ui}
+.chess-grid button[data-color=light]{background:#b6cdd3}
+.chess-grid button[data-color=dark]{background:#537082}
+.chess-grid button[data-side=w]{color:#fff7db;text-shadow:0 1px 2px #102330}
+.chess-grid button[data-side=b]{color:#0e1e2b}
+.chess-grid button:focus-visible{outline-offset:-3px;z-index:1}
+.chess-grid button.selected{box-shadow:inset 0 0 0 3px #22d3ee}
+.chess-grid button.target::after{content:'';position:absolute;inset:40% 40%;border-radius:50%;background:#086577a1}
+.chess-history{max-width:min(100%,25rem)}
+.chess-history p{color:#d0e1e8;overflow-wrap:anywhere}
+.chess-grid+.arcade-choice{margin-top:8px}
+@media (orientation:landscape) and (max-height:490px){.chess-grid{width:min(100%,20rem,calc(100dvh - 110px))}}

@@ -1,5 +1,9 @@
 {
   "tictactoe": "AI Tic Tac Toe",
   "tetris": "Tetris Reloaded",
-  "racing": "Turbo Racing"
+  "racing": "Turbo Racing",
+  "galaxy": "Galaxy Defender",
+  "maze": "Maze Escape 3D",
+  "chess": "Chess Intelligence",
+  "runner": "Infinite Runner 3D"
 }

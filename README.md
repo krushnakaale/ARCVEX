@@ -6,9 +6,9 @@
 
 **A modern cross-platform gaming platform**
 
-![Version](https://img.shields.io/badge/Version-0.3.1-22D3EE?style=for-the-badge&labelColor=090D12)
-![Status](https://img.shields.io/badge/Status-In_Development-F59E0B?style=for-the-badge&labelColor=090D12)
-![Games](https://img.shields.io/badge/Games-8_Planned-22D3EE?style=for-the-badge&labelColor=090D12)
+![Version](https://img.shields.io/badge/Version-1.0.0--rc.1-22D3EE?style=for-the-badge&labelColor=090D12)
+![Status](https://img.shields.io/badge/Status-Release_Candidate-F59E0B?style=for-the-badge&labelColor=090D12)
+![Games](https://img.shields.io/badge/Games-8_Playable-22D3EE?style=for-the-badge&labelColor=090D12)
 
 ### TECH STACK
 
@@ -22,7 +22,7 @@
 ### TARGET PLATFORMS
 
 ![Web](https://img.shields.io/badge/Web-090D12?style=for-the-badge&logo=googlechrome&logoColor=22D3EE)
-![Windows Planned](https://img.shields.io/badge/Windows-Planned-090D12?style=for-the-badge&logo=windows&logoColor=22D3EE)
+![Windows x64](https://img.shields.io/badge/Windows-x64-090D12?style=for-the-badge&logo=windows&logoColor=22D3EE)
 ![Android Planned](https://img.shields.io/badge/Android-Planned-090D12?style=for-the-badge&logo=android&logoColor=22D3EE)
 ![Offline Support](https://img.shields.io/badge/Offline-Browser_Support-090D12?style=for-the-badge&logoColor=22D3EE)
 
@@ -52,9 +52,41 @@
 
 ARCVEX is a modern cross-platform gaming platform featuring 2D and 3D games, instant browser gameplay, standalone game downloads, offline support, and a premium responsive gaming experience.
 
-> **Project status:** Active development. Eight games are planned; playable games and native Windows/Android downloads will be added as verified builds become available.
+> **Local release candidate**. All eight games are playable in the browser. Android APK validation is pending.
 
 The platform is designed around a responsive game library, a browser game launcher, and an extensible game integration system. Features and native distributions are released incrementally, with functionality prioritized over quantity.
+
+## Run locally
+
+Install Node.js 24 LTS or newer and run:
+
+```sh
+npm ci
+npm run dev
+```
+
+On Windows, `start-arcvex.bat` also starts the development server. Use the production build to try offline installation.
+
+```sh
+npm run build
+npm run preview
+```
+
+Open a game from the library and select **Install for offline** while connected. Saved profiles are scoped to the browser origin. Use the same origin when returning to your saved games.
+
+### Build and verify
+
+```sh
+npm run build:games
+npm run typecheck
+npm run lint
+npm test
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+The independent builds land in `dist-snake/` and `dist-games/`. Local Windows downloads require the verified binaries to be present alongside their manifests. See the [build guide](BUILD-GUIDE.md), [game catalog and screenshots](GAME-CATALOG.md), [test results](TESTING-REPORT.md), and [release checklist](RELEASE-CHECKLIST.md). The original local setup notes are preserved in [README-local-backup.md](README-local-backup.md).
 
 ## About the Developer
 

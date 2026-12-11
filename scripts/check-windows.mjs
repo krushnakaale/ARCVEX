@@ -20,10 +20,25 @@ await page.getByRole('button',{name:'Start game',exact:true}).click();
 if(id==='tictactoe'){
   await page.getByRole('button',{name:'Square 5: empty'}).click();
   await expect(page.locator('[data-mark=O]')).toHaveCount(1);
+}else if(id==='chess'){
+  await page.getByRole('button',{name:'e2, white pawn',exact:true}).click();
+  await page.getByRole('button',{name:'e4, empty',exact:true}).click();
+  await expect(page.locator('.arcade-stats')).toHaveText('White to move',{timeout:8000});
 }else{
-  await expect(page.locator('.arcade-stage canvas, .chess-grid').first()).toBeVisible();
+  await expect(page.locator('.arcade-stage canvas').first()).toBeVisible();
+  if(id==='tetris') await page.getByRole('button',{name:'Drop',exact:true}).click();
+  if(id==='galaxy') await page.getByRole('button',{name:'Fire',exact:true}).click();
 }
-await page.clock.runFor(650);
+await page.clock.runFor(1150);
+const sound=page.getByRole('button',{name:/^Sound (?:on|off)$/});
+await sound.click();
+const key='arcvex-game:'+id;
+await expect.poll(()=>page.evaluate(key=>Boolean(localStorage.getItem(key)),key)).toBe(true);
+const previous=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+if((id==='tetris'||id==='racing'||id==='runner'||id==='galaxy')&&!(previous.best>0))throw new Error('No score persisted.');
+if(id==='chess'&&!previous.pgn.includes('e4'))throw new Error('No chess move persisted.');
+await page.reload();
+await expect(sound).toHaveAttribute('aria-pressed',String(previous.sound));
 await page.getByRole('button',{name:'Exit',exact:true}).click().catch(error=>{
   if(!String(error).includes('closed'))throw error;
 });

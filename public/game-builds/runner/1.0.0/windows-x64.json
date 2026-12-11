@@ -1,0 +1,14 @@
+{
+  "gameId": "runner",
+  "version": "1.0.0",
+  "platform": "windows",
+  "architecture": "x64",
+  "format": "exe",
+  "bytes": 833024,
+  "releaseDate": "2026-12-10",
+  "url": "/game-builds/runner/1.0.0/Infinite-Runner-3D.exe",
+  "sha256": "6604c08a7bd48523d8aa9649b977c3db182acb4f9e1a1541900c3171499eb22a",
+  "requirements": "Windows x64 and Microsoft Edge WebView2 Runtime.",
+  "releaseNotes": "Standalone Windows release tested in WebView2. Unsigned.",
+  "availability": "available"
+}

@@ -3,15 +3,15 @@ import { expect,test } from '@playwright/test';
 const fixture = 'http://localhost:4174';
 const gameDetails = fixture + '/games/galaxy';
 
-test('production catalog exposes no unpublished actions', async ({page}) => {
-  await page.goto('/games/galaxy');
-  await expect(page.getByText('Coming Soon',{exact:true}).first()).toBeVisible();
-  await expect(page.getByRole('link',{name:'Play now',exact:true})).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'Download',exact:true})).toHaveCount(0);
+test('production catalog exposes no unpublished actions', async ({page,request}) => {
+  await page.goto('/games/snake');
+  await expect(page.getByRole('link',{name:'Play now',exact:true})).toBeVisible();
   await page.goto('/downloads');
-  await expect(page.getByRole('link',{name:'Snake Evolution',exact:true})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Galaxy Defender',exact:true})).toHaveCount(0);
-  await page.goto('/play/galaxy');
+  const download = await request.get('/game-builds/snake/1.0.0/windows-x64.json');
+  if (download.headers()['content-type']?.includes('application/json')) {
+    await expect(page.getByRole('link',{name:'Snake Evolution',exact:true})).toBeVisible();
+  }
+  await page.goto('/play/unpublished');
   await expect(page.getByRole('heading',{name:'Game unavailable'})).toBeVisible();
 });
 

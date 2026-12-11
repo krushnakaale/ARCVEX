@@ -4,10 +4,10 @@
   "platform": "windows",
   "architecture": "x64",
   "format": "exe",
-  "bytes": 204288,
+  "bytes": 204800,
   "releaseDate": "2026-12-10",
   "url": "/game-builds/tetris/1.0.0/Tetris-Reloaded.exe",
-  "sha256": "3432a1c10e4e2390f82bd5f1375c7fd0c63dd39ee9a48b6ce139d9923a87a1fc",
+  "sha256": "2d5219ec4e710d8abc112599c3ac4b90fab04e10ffe9c25afff70308809c987f",
   "requirements": "Windows x64 and Microsoft Edge WebView2 Runtime.",
   "releaseNotes": "Standalone Windows release tested in WebView2. Unsigned.",
   "availability": "available"

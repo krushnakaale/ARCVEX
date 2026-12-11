@@ -1,0 +1,14 @@
+{
+  "gameId": "chess",
+  "version": "1.0.0",
+  "platform": "windows",
+  "architecture": "x64",
+  "format": "exe",
+  "bytes": 291328,
+  "releaseDate": "2026-12-10",
+  "url": "/game-builds/chess/1.0.0/Chess-Intelligence.exe",
+  "sha256": "82ae35f2cd1726f6ef8ed4130c3ab63c648865f89d21b5a10f6b67358cf4255c",
+  "requirements": "Windows x64 and Microsoft Edge WebView2 Runtime.",
+  "releaseNotes": "Standalone Windows release tested in WebView2. Unsigned.",
+  "availability": "available"
+}

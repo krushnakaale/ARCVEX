@@ -39,6 +39,10 @@ const releases: Readonly<Partial<Record<string, GameRelease>>> = {
   tictactoe:arcade('tictactoe',import.meta.env.DEV ? ()=>import('./tictactoe/module') : undefined),
   tetris:arcade('tetris',import.meta.env.DEV ? ()=>import('./tetris/module') : undefined),
   racing:arcade('racing',import.meta.env.DEV ? ()=>import('./racing/module') : undefined),
+  galaxy:arcade('galaxy',import.meta.env.DEV ? ()=>import('./galaxy/module') : undefined),
+  maze:arcade('maze',import.meta.env.DEV ? ()=>import('./maze/module') : undefined),
+  chess:arcade('chess',import.meta.env.DEV ? ()=>import('./chess/module') : undefined,true),
+  runner:arcade('runner',import.meta.env.DEV ? ()=>import('./runner/module') : undefined),
   snake:{
     runtime:{
       version:snake.version,resumeSaved:false,

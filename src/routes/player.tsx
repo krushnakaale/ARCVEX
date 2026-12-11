@@ -58,5 +58,5 @@ export function Achievements() {
 }
 
 export function About() {
-  return <section className="page prose"><h1>About ARCVEX</h1><p><strong>Enter. Play. Repeat.</strong></p><p>ARCVEX is a local-first home for an upcoming collection of arcade, strategy, racing and 3D games.</p><h2>Planned releases</h2><p>Explore eight games in development, save favorites, and personalize your local profile.</p><h2>Offline access</h2><p>The installed web app can open the catalog and your profile offline once its assets are cached. Local data stays in this browser unless you export it.</p><Link to="/library" className="button">Browse the library</Link></section>;
+  return <section className="page prose"><h1>About ARCVEX</h1><p><strong>Enter. Play. Repeat.</strong></p><p>ARCVEX is a local-first home for a collection of arcade, strategy, racing and 3D games.</p><h2>Game library</h2><p>Explore eight playable games, save favorites, and personalize your local profile.</p><h2>Offline access</h2><p>The installed web app can open the catalog and your profile offline once its assets are cached. Local data stays in this browser unless you export it.</p><Link to="/library" className="button">Browse the library</Link></section>;
 }

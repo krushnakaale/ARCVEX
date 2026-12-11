@@ -7,7 +7,7 @@
   "bytes": 203776,
   "releaseDate": "2026-12-10",
   "url": "/game-builds/tictactoe/1.0.0/AI-Tic-Tac-Toe.exe",
-  "sha256": "b34e3daa09867dd3662cf212360fee35292e7168c0733435f009946786d1bf40",
+  "sha256": "800e1417f9f77f10fc225a1ebf65eb79005941d459d4ded939efacf7cbbdfcd9",
   "requirements": "Windows x64 and Microsoft Edge WebView2 Runtime.",
   "releaseNotes": "Standalone Windows release tested in WebView2. Unsigned.",
   "availability": "available"

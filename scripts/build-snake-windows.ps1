@@ -1,5 +1,6 @@
 param(
   [ValidatePattern('^[a-z][a-z0-9-]*$')][string]$GameId = 'snake',
+  [switch]$SkipWebBuild,
   [string]$WebViewSdk = '.snake-native/webview2',
   [string]$VsDevCmd = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/18/BuildTools/Common7/Tools/VsDevCmd.bat"
 )
@@ -12,7 +13,7 @@ $include = Join-Path $sdk 'build/native/include'
 $loader = Join-Path $sdk 'build/native/x64/WebView2LoaderStatic.lib'
 if (-not (Test-Path -LiteralPath $loader -PathType Leaf)) { throw 'WebView2 x64 static loader is missing.' }
 if ($GameId -eq 'snake') {
-  node scripts/build-snake-standalone.mjs
+  if (-not $SkipWebBuild) { node scripts/build-snake-standalone.mjs; if ($LASTEXITCODE -ne 0) { throw 'The standalone web build failed.' } }
   $output = 'dist-snake'
   $title = 'Snake Evolution'
   $build = Join-Path $repo '.snake-native/windows'
@@ -21,12 +22,11 @@ if ($GameId -eq 'snake') {
   $catalog = Get-Content -Raw -LiteralPath 'scripts/arcade-games.json' | ConvertFrom-Json
   $title = $catalog.PSObject.Properties[$GameId].Value
   if (-not $title) { throw 'Unknown game ID.' }
-  node scripts/build-arcade.mjs --standalone
+  if (-not $SkipWebBuild) { node scripts/build-arcade.mjs --standalone; if ($LASTEXITCODE -ne 0) { throw 'The standalone web build failed.' } }
   $output = 'dist-games/' + $GameId
   $build = Join-Path $repo ('.snake-native/' + $GameId)
   $license = 'LICENSE'
 }
-if ($LASTEXITCODE -ne 0) { throw 'The standalone web build failed.' }
 $file = ($title -replace '[^A-Za-z0-9]+','-') + '.exe'
 New-Item -Path $build -ItemType Directory -Force | Out-Null
 $html = [IO.File]::ReadAllText((Join-Path $repo ($output + '/index.html')))
